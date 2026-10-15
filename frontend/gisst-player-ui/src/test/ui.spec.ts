@@ -93,3 +93,53 @@ test.describe("Zoom Buttons", () => {
     });
   }
 });
+
+ test("Test Edit Textbox", async ({page}) => {
+   await page.goto("/");
+   //make a state to edit things on
+   await page.getByRole("button", { name: "Save State" }).click();
+   const gisstStatesList = page.locator("#gisst-states-list");
+   //get state card-title
+   const latestState = gisstStatesList.locator("div[id*=state]").last();
+   const oldName = await latestState.locator(".card-title").innerText();
+   //new name
+   const newName = "changed-state-name";
+   //click edit button
+   await latestState.locator(".edit-button").click();
+   //change text in the textbox
+   const textbox = latestState.getByRole("textbox");
+   await textbox.fill(newName);
+   //another edit click to confirm change
+   await latestState.locator(".edit-button").click();
+   //check the name changed
+   const updatedName = await latestState.locator(".card-title").innerText();
+
+
+   expect(updatedName).toBe(newName);
+   expect(updatedName).not.toBe(oldName);
+ })
+
+  test("Test Edit Textbox Blank", async ({page}) => {
+   await page.goto("/");
+   //make a state to edit things on
+   await page.getByRole("button", { name: "Save State" }).click();
+   const gisstStatesList = page.locator("#gisst-states-list");
+   //get state card-title
+   const latestState = gisstStatesList.locator("div[id*=state]").last();
+   const oldName = await latestState.locator(".card-title").innerText();
+   //new name
+   const newName = "";
+   //click edit button
+   await latestState.locator(".edit-button").click();
+   //change text in the textbox
+   const textbox = latestState.getByRole("textbox");
+   await textbox.fill(newName);
+   //another edit click to confirm change
+   await latestState.locator(".edit-button").click();
+   //check the name changed
+   const updatedName = await latestState.locator(".card-title").innerText();
+
+   //name should NOT have changed because it is blank, should remain the original name
+   expect(updatedName).toBe(oldName);
+   expect(updatedName).not.toBe(newName);
+ })
