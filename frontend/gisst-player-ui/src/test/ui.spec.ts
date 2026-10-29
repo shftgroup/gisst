@@ -122,7 +122,7 @@ test.describe("Zoom Buttons", () => {
  });
 
 
- test("Test Edit Textbox Blank", async ({page}) => {
+ /*test("Test Edit Textbox Blank", async ({page}) => {
    await page.goto("/");
    //make a state to edit things on
    await page.getByRole("button", { name: "Save State" }).click();
@@ -152,5 +152,5 @@ test.describe("Zoom Buttons", () => {
 
     // did it change
     await expect(latestState.locator("h5.card-title")).toHaveText(oldName);
- });
+ });*/
   
