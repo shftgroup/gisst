@@ -1,0 +1,94 @@
+performance-editor-layout {
+  box-sizing: border-box;
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 12px;
+  background: var(--gisst-light-theme-bg);
+  background-color: lightblue;
+  font-family: sans-serif;
+  color: black;
+  font-size: 1.5rem;
+}
+
+/* grid template for layout of custom elements */
+.gisst-Performance-editor-body {
+  border: 2px solid red;
+  display: grid;
+  grid-template-areas:
+    "header     header      header"
+    "player     player      sidebar"
+    "control    control     sidebar"
+    "timeline   timeline    timeline";
+  grid-template-rows: 100px 500px 100px 150px;
+  grid-template-columns: auto auto 400px;
+  padding: 0.5rem;
+  gap: 0.5rem;
+}
+
+.gisst-Performance-editor-body > * {
+  border: 2px solid cornflowerblue;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.gisst-Performance-editor-header {
+  grid-area: header;
+}
+
+performance-editor-player {
+  grid-area: player;
+  display: flex;
+  justify-content: center;
+  padding: 2rem;
+}
+
+performance-editor-sidebar {
+  grid-area: sidebar;
+  padding: 1rem;
+}
+
+performance-editor-controls {
+  grid-area: control;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+performance-editor-timeline {
+  grid-area: timeline;
+  display: flex;
+  align-items: center;
+  padding: 2rem;
+}
+
+.gisst-Performance-editor-media {
+  border: 2px solid darkorange;
+  display: flex;
+  flex-grow: 1 1 auto;
+  aspect-ratio: 1 / 1;
+  min-width: 0;
+  justify-content: center;
+  align-items: center;
+}
+
+.gisst-Performance-editor-control-bar {
+  border: 2px solid darkorange;
+  display: flex;
+  gap: 1rem;
+}
+
+.gisst-Performance-editor-timeline {
+  border: 2px solid orange;
+  background-color: rgba(236, 192, 110, 0.432);
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  padding: 1rem;
+}
+
+button {
+  padding: 8px;
+}
