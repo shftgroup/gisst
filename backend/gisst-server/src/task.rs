@@ -20,6 +20,26 @@ pub enum CreateTaskError {
 }
 
 #[derive(Debug, thiserror::Error)]
+pub enum TaskOutputError {
+    #[error("can't append file ID {0:?} to output")]
+    AppendFileFailed(Uuid),
+    #[error("database error")]
+    Sqlx(#[from] sqlx::Error),
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum CompleteTaskError {
+    #[error("couldn't begin database transaction {0:?}")]
+    BeginTransaction(sqlx::Error),
+    #[error("couldn't commit database transaction {0:?}")]
+    CommitTransaction(sqlx::Error),
+    #[error("couldn't find task to complete {0:?}")]
+    NoSuchTask(sqlx::Error),
+    #[error("couldn't complete retroarch replay video generation task")]
+    CreateRetroArchReplay(#[from] CreateRetroArchReplayVideoError),
+}
+
+#[derive(Debug, thiserror::Error)]
 pub enum CreateRetroArchReplayVideoError {
     #[error("database error")]
     Sqlx(#[from] sqlx::Error),
@@ -29,7 +49,15 @@ pub enum CreateRetroArchReplayVideoError {
     NotRetroArch,
     #[error("Video exists already")]
     AlreadyCreated,
-    #[error("couldn't serialize embeddata")]
+    #[error("No uploaded video file")]
+    NoUploadedFile,
+    #[error("No replay associated with task")]
+    NoReplay,
+    #[error("No search indexer available")]
+    NoIndexer,
+    #[error("Couldn't insert record")]
+    Insert(#[from] gisst::error::Insert),
+    #[error("couldn't de/serialize embeddata or task output")]
     Json(#[from] serde_json::Error),
 }
 
@@ -88,7 +116,14 @@ pub struct Task {
     pub task_output: sqlx::types::JsonValue,
 }
 
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+struct OutputFiles {
+    files: Vec<Uuid>,
+}
+
 const TASK_RETRY_LIMIT: i32 = 5;
+
+const TASK_RA_VIDEO: &str = "retroarch_replay_video";
 
 impl Task {
     pub async fn get_by_id(conn: &mut PgConnection, id: Uuid) -> sqlx::Result<Option<Self>> {
@@ -236,7 +271,7 @@ impl Task {
     ) -> sqlx::Result<()> {
         sqlx::query!(
             r#"UPDATE task
-               SET task_status=$2, task_updated_on=current_timestamp
+               SET task_last_status=task_status, task_status=$2, task_updated_on=current_timestamp
                WHERE task_id=$1"#,
             id,
             status
@@ -249,17 +284,76 @@ impl Task {
         conn: &mut PgConnection,
         task_id: Uuid,
         result: sqlx::types::JsonValue,
-    ) -> sqlx::Result<()> {
-        sqlx::query!(
+        indexer: Option<&gisst::search::MeiliIndexer>,
+    ) -> Result<(), CompleteTaskError> {
+        let mut tx = conn
+            .begin()
+            .await
+            .map_err(CompleteTaskError::BeginTransaction)?;
+        let task = sqlx::query_as!(
+            Self,
             r#"UPDATE task
-               SET task_output=$2, task_updated_on=current_timestamp, task_state='done'
-               WHERE task_id=$1"#,
+               SET task_last_status=task_status, task_status=$2, task_updated_on=current_timestamp, task_state='done'
+               WHERE task_id=$1
+               RETURNING task_id, task_created_on, task_retry_count,
+                  task_type, task_claimant, task_claimed_on, task_updated_on,
+                  task_state as "task_state:_",
+                  task_status, task_last_status, task_input, task_output"#,
             task_id,
             result
         )
-        .execute(conn)
+        .fetch_one(tx.as_mut())
         .await
-        .map(|_qr| ())
+        .map_err(CompleteTaskError::NoSuchTask)?;
+        // Only one task type for now
+        #[expect(clippy::single_match)]
+        match task.task_type.as_str() {
+            TASK_RA_VIDEO => {
+                let indexer = indexer.ok_or(CreateRetroArchReplayVideoError::NoIndexer)?;
+                Self::complete_retroarch_video_task(tx.as_mut(), &task, indexer).await?;
+            }
+            _ => {}
+        }
+        tx.commit()
+            .await
+            .map_err(CompleteTaskError::CommitTransaction)?;
+        Ok(())
+    }
+    async fn complete_retroarch_video_task(
+        conn: &mut PgConnection,
+        task: &Task,
+        indexer: &gisst::search::MeiliIndexer,
+    ) -> Result<(), CreateRetroArchReplayVideoError> {
+        use gisst::models::{File, Replay, Video};
+        use server_types::embed::{EmbedDataInfo, PlayerStartTemplateInfo};
+        let input: EmbedDataInfo = serde_json::from_value(task.task_input.clone())?;
+        let output: OutputFiles = serde_json::from_value(task.task_output.clone())?;
+        let file_id = *output
+            .files
+            .first()
+            .ok_or(CreateRetroArchReplayVideoError::NoUploadedFile)?;
+        File::get_by_id(conn, file_id)
+            .await?
+            .ok_or(CreateRetroArchReplayVideoError::NoUploadedFile)?;
+        let video_id = Uuid::new_v4();
+        let replay_id = match input.start {
+            PlayerStartTemplateInfo::Replay(replay) => replay.replay_id,
+            _ => {
+                return Err(CreateRetroArchReplayVideoError::NoReplay);
+            }
+        };
+        Video::insert(
+            conn,
+            Video {
+                video_id,
+                file_id,
+                creator_id: Uuid::nil(),
+                created_on: chrono::Utc::now(),
+            },
+        )
+        .await?;
+        Replay::attach_video(conn, replay_id, video_id, indexer).await?;
+        Ok(())
     }
     pub async fn error(
         conn: &mut PgConnection,
@@ -268,7 +362,7 @@ impl Task {
     ) -> sqlx::Result<()> {
         sqlx::query!(
             r#"UPDATE task
-               SET task_last_status=$2, task_updated_on=current_timestamp, task_state='error'
+               SET task_last_status=task_status, task_status=$2, task_updated_on=current_timestamp, task_state='error'
                WHERE task_id=$1"#,
             task_id,
             status
@@ -285,8 +379,8 @@ impl Task {
             Self,
             r#"UPDATE task
                SET task_updated_on=current_timestamp,task_state='error',
-                   task_last_status=jsonb_set('{"reason":"timeout","status":{}}'::jsonb, '{status}', task_status),
-                   task_status='{}'::jsonb
+                   task_last_status=task_status,
+                   task_status=jsonb_set('{"reason":"timeout","status":{}}'::jsonb, '{status}', task_status)
                WHERE current_timestamp - task_updated_on > $1
                RETURNING task_id, task_created_on, task_retry_count,
                   task_type, task_claimant, task_claimed_on, task_updated_on,
@@ -320,9 +414,10 @@ SELECT task_id, task_created_on, task_retry_count, task_type,
        task_state as "task_state:_", task_status,
        task_last_status, task_input, task_output
 FROM task
-WHERE task_type = 'retroarch_replay_video'
+WHERE task_type = $1
       AND task_state != 'done'
-      AND (task_input #>> '{start,data,replay_id}')::uuid = $1"#,
+      AND (task_input #>> '{start,data,replay_id}')::uuid = $2"#,
+            TASK_RA_VIDEO,
             replay.replay_id,
         )
         .fetch_optional(conn.as_mut())
@@ -334,7 +429,7 @@ WHERE task_type = 'retroarch_replay_video'
             task_id: Uuid::new_v4(),
             task_created_on: Utc::now(),
             task_retry_count: 0,
-            task_type: "retroarch_replay_video".to_string(),
+            task_type: TASK_RA_VIDEO.to_string(),
             task_claimant: None,
             task_claimed_on: None,
             task_updated_on: Utc::now(),
@@ -342,7 +437,7 @@ WHERE task_type = 'retroarch_replay_video'
             task_status: json!({}),
             task_last_status: None,
             task_input: serde_json::to_value(embed_data)?,
-            task_output: json!({}),
+            task_output: json!({"files":[]}),
         };
         let task = sqlx::query_as!(
             Self,
@@ -367,6 +462,46 @@ WHERE task_type = 'retroarch_replay_video'
         .fetch_one(conn)
         .await?;
         Ok(task)
+    }
+    fn file_limit(&self) -> Option<usize> {
+        if self.task_type == TASK_RA_VIDEO {
+            Some(1)
+        } else {
+            None
+        }
+    }
+    pub async fn append_file(
+        &mut self,
+        conn: &mut PgConnection,
+        file_id: Uuid,
+    ) -> Result<(), TaskOutputError> {
+        let file_limit = self.file_limit();
+        let files = self
+            .task_output
+            .as_object_mut()
+            .and_then(|o| o.get_mut("files"))
+            .and_then(|fs| fs.as_array_mut())
+            .ok_or(TaskOutputError::AppendFileFailed(file_id))?;
+        if file_limit.is_some_and(|l| files.len() >= l) {
+            return Err(TaskOutputError::AppendFileFailed(file_id));
+        }
+        files.push(serde_json::json!(file_id));
+        self.task_updated_on = sqlx::query!(
+            r#"UPDATE task SET task_updated_on=current_timestamp, task_output=$2 WHERE task_id=$1 RETURNING task_updated_on"#,
+            self.task_id,
+            self.task_output,
+        ).fetch_one(conn).await.map_err(TaskOutputError::from)?.task_updated_on;
+        Ok(())
+    }
+    pub fn has_file(&self, file: Uuid) -> bool {
+        let Ok(file_str) = serde_json::to_value(file) else {
+            return false;
+        };
+        self.task_output
+            .as_object()
+            .and_then(|o| o.get("files"))
+            .and_then(|fs| fs.as_array())
+            .is_some_and(|fs| fs.contains(&file_str))
     }
 }
 #[cfg(test)]
@@ -479,7 +614,14 @@ mod tests {
                 .task_status,
             json!({"changed":1})
         );
-        Task::complete(conn.as_mut(), conntest_claim.task_id, json!({"finished":1})).await?;
+        Task::complete(
+            conn.as_mut(),
+            conntest_claim.task_id,
+            json!({"finished":1}),
+            None,
+        )
+        .await
+        .unwrap();
         assert_eq!(
             Task::get_by_id(conn.as_mut(), conntest_claim.task_id)
                 .await?

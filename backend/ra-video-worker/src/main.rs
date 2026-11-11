@@ -155,6 +155,7 @@ async fn run_task(
     .await?;
     dbg!(output_file);
     // 6. upload the video via TUS to gisst-server (should the task include a file object UUID/WIP tus upload to upload to?)
+    // NEXT: make the replay video worker speak tus, upload file, then send the completed message
     dbg!(&task);
     Err(anyhow!("not yet implemented"))
 }
