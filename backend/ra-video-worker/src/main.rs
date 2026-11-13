@@ -153,11 +153,12 @@ async fn run_task(
         &replay_dest_path,
     )
     .await?;
-    dbg!(output_file);
     // 6. upload the video via TUS to gisst-server (should the task include a file object UUID/WIP tus upload to upload to?)
     // NEXT: make the replay video worker speak tus, upload file, then send the completed message
-    dbg!(&task);
-    Err(anyhow!("not yet implemented"))
+    upload_video(client, gisst_url, task_data, output_file).await?;
+    // post completion
+    post_complete(client, gisst_url, task_data, &json!({})).await?;
+    Ok(())
 }
 
 async fn download_files(
@@ -238,7 +239,7 @@ async fn download_files(
 
     let results = futures::stream::once(futures::future::try_join_all(downloads)).map(Either::Left);
     let status_update = tokio_stream::wrappers::IntervalStream::new(tokio::time::interval(
-        std::time::Duration::from_secs(180),
+        std::time::Duration::from_secs(60),
     ))
     .map(|_| Either::Right(()));
     let mut updates = futures::stream::select(results, status_update);
@@ -350,7 +351,7 @@ async fn spawn_video_task(
                         return Err(anyhow!("Video generation error {error} : {cause:?}"));
                     },
                     Ok(StatusUpdate::Progress{frame,total,phase}) => {
-                        if last_posted.elapsed().as_secs() >= 180 {
+                        if last_posted.elapsed().as_secs() >= 60 {
                             post_status(client, gisst_url, task_data, &json!({"phase":phase, "frame":frame, "total":total})).await?;
                             last_posted = Instant::now();
                         }
@@ -394,7 +395,6 @@ async fn post_error(
 ) -> Result<()> {
     post_update(client, gisst_url, task_data, json, "error").await
 }
-#[expect(unused)]
 async fn post_complete(
     client: &reqwest::Client,
     gisst_url: &str,
@@ -418,5 +418,82 @@ async fn post_update(
         .json(json)
         .send()
         .await?;
+    Ok(())
+}
+
+async fn upload_video(
+    client: &reqwest::Client,
+    gisst_url: &str,
+    task_data: &Task,
+
+    movie: PathBuf,
+) -> Result<()> {
+    use base64::engine::{Engine, general_purpose::STANDARD as B64};
+    use std::io::Read;
+    const SZ: usize = 10 * 1024 * 1024;
+    let hash = gisst::storage::StorageHandler::get_file_hash(&movie)?;
+    let b64_hash = B64.encode(hash.as_bytes());
+    let mut file = std::fs::File::open(&movie)?;
+    let len: usize = usize::try_from(file.metadata()?.len())?;
+    let name = movie
+        .file_name()
+        .and_then(|nom| nom.to_str())
+        .ok_or(anyhow!(
+            "couldn't get movie filename from {}",
+            movie.display()
+        ))?;
+    let b64_name = B64.encode(name.as_bytes());
+    let meta = format!("filename {b64_name},hash {b64_hash}");
+    let task_id = task_data.task_id;
+    let tus_root = format!("{gisst_url}/tasks/{task_id}/resources");
+    let creation_resp = client
+        .post(tus_root)
+        .header("Upload-Length", len)
+        .header("Upload-Metadata", meta)
+        .send()
+        .await?;
+    let loc = creation_resp
+        .headers()
+        .get("Location")
+        .ok_or(anyhow!("no location in create response {creation_resp:?}"))?
+        .to_str()?;
+    let mut buf = vec![0; SZ];
+    let mut pos = 0_usize;
+    let mut last_update = std::time::Instant::now();
+    while let Ok(amt) = file.read(buf.as_mut()) {
+        if amt == 0 && pos == len {
+            break;
+        }
+        if amt == 0 {
+            return Err(anyhow!("file reached end unexpectedly"));
+        }
+        if last_update.elapsed().as_secs() >= 60 {
+            post_status(
+                client,
+                gisst_url,
+                task_data,
+                &json!({"phase":"upload","uploaded":pos, "total":len}),
+            )
+            .await?;
+            last_update = std::time::Instant::now();
+        }
+        // send patch req with amt many bytes of buf
+
+        // TODO: do away with this clone of the buffer slice, cloning 10MB per loop iteration is annoying.
+        // (the reqwest::blocking::client version of body takes impl Read, but
+        // then I'd need to pass around or create a second client which is kind
+        // of annoying too; plus, it would panic if used in an async context so
+        // we'd have to use spawn_blocking and do other irritating stuff.)
+        client
+            .patch(loc)
+            .header("Content-Type", "application/offset+octet-stream")
+            .header("Upload-Offset", pos)
+            .header("Content-Length", amt)
+            .body(buf[0..amt].to_vec())
+            .send()
+            .await
+            .unwrap();
+        pos += amt;
+    }
     Ok(())
 }

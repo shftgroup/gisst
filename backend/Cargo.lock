@@ -2732,6 +2732,7 @@ name = "ra-video-worker"
 version = "0.2.4"
 dependencies = [
  "anyhow",
+ "base64 0.23.1",
  "chrono",
  "clap",
  "clap-verbosity-flag",
