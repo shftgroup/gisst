@@ -1,4 +1,5 @@
 performance-editor-layout {
+  box-sizing: border-box;
   display: grid;
   min-width: 100%;
   min-height: 100%;
@@ -9,6 +10,12 @@ performance-editor-layout {
   font-size: 1.5rem;
   justify-content: stretch;
   align-items: stretch;
+  font-size: 18px;
+}
+
+p {
+  margin: 0.5em;
+  padding: 0;
 }
 
 button {
@@ -20,13 +27,14 @@ button {
 .gisst-Performance-editor-body {
   min-height: 100vh;
   border: 2px solid red;
+  min-width: fit-content;
   display: grid;
   grid-template-areas:
     "header      header"
     "player      sidebar"
     "timeline    timeline";
   grid-template-rows: 100px minmax(0, 1fr) minmax(0, 250px);
-  grid-template-columns: minmax(0, 1fr) 250px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 250px);
   gap: 0.5rem;
 }
 
@@ -48,33 +56,75 @@ button {
   display: flex;
   flex-direction: column;
   align-items: center;
+  min-width: fit-content;
 }
 
 performance-editor-player {
   border: 2px solid darkorange;
   aspect-ratio: 1 / 1;
+  min-width: 0;
   max-width: 100%;
+  max-height: 100%;
   flex: 1;
 }
 
 performance-editor-controls {
   border: 2px solid darkorange;
-  min-height: 64px;
   display: flex;
+  flex-wrap: nowrap;
+  min-height: 64px;
+  min-width: 420px;
   align-self: stretch;
   align-items: center;
   justify-content: center;
+  padding: 0px 16px;
 }
 
 .gisst-Performance-editor-control-buttons {
   display: flex;
+  flex: 1.5;
+  justify-content: center;
   gap: 8px;
+}
+
+.gisst-Performance-editor-control-left,
+.gisst-Performance-editor-control-right {
+  flex: 1;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: center;
+}
+
+.gisst-Performance-editor-control-right {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  gap: 24px;
 }
 
 /* sidebar details form + export */
 performance-editor-sidebar {
   grid-area: sidebar;
+  display: flex;
+  flex-direction: column;
   padding: 1rem;
+}
+
+@media (max-width: 800px) {
+  performance-editor-sidebar {
+    display: none;
+  }
+}
+
+.gisst-Performance-editor-sidebar-details {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 12px;
+}
+
+.gisst-Performance-editor-sidebar-bottom {
+  align-self: flex-end;
 }
 
 /* timeline bar + controls */
