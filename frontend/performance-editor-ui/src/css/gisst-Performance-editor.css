@@ -1,94 +1,95 @@
 performance-editor-layout {
-  box-sizing: border-box;
   display: grid;
-  gap: 8px;
-  width: 100%;
-  min-width: 0;
-  height: 100%;
-  padding: 12px;
+  min-width: 100%;
+  min-height: 100%;
   background: var(--gisst-light-theme-bg);
   background-color: lightblue;
   font-family: sans-serif;
   color: black;
   font-size: 1.5rem;
+  justify-content: stretch;
+  align-items: stretch;
+}
+
+button {
+  padding: 8px;
 }
 
 /* grid template for layout of custom elements */
+/* define grid child sizes here instead of in individual children */
 .gisst-Performance-editor-body {
+  min-height: 100vh;
   border: 2px solid red;
   display: grid;
   grid-template-areas:
-    "header     header      header"
-    "player     player      sidebar"
-    "control    control     sidebar"
-    "timeline   timeline    timeline";
-  grid-template-rows: 100px 500px 100px 150px;
-  grid-template-columns: auto auto 400px;
-  padding: 0.5rem;
+    "header      header"
+    "player      sidebar"
+    "timeline    timeline";
+  grid-template-rows: 100px minmax(0, 1fr) minmax(0, 250px);
+  grid-template-columns: minmax(0, 1fr) 250px;
   gap: 0.5rem;
 }
 
-.gisst-Performance-editor-body > * {
+.gisst-Performance-editor-body>* {
   border: 2px solid cornflowerblue;
-  box-sizing: border-box;
-  min-width: 0;
 }
+
+
+
+/* ---- grid children ----  */
 
 .gisst-Performance-editor-header {
   grid-area: header;
 }
 
-performance-editor-player {
+/* media window + control bar */
+.gisst-Performance-editor-area-player {
   grid-area: player;
   display: flex;
-  justify-content: center;
-  padding: 2rem;
+  flex-direction: column;
+  align-items: center;
 }
 
+performance-editor-player {
+  border: 2px solid darkorange;
+  aspect-ratio: 1 / 1;
+  max-width: 100%;
+  flex: 1;
+}
+
+performance-editor-controls {
+  border: 2px solid darkorange;
+  min-height: 64px;
+  display: flex;
+  align-self: stretch;
+  align-items: center;
+  justify-content: center;
+}
+
+.gisst-Performance-editor-control-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+/* sidebar details form + export */
 performance-editor-sidebar {
   grid-area: sidebar;
   padding: 1rem;
 }
 
-performance-editor-controls {
-  grid-area: control;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
+/* timeline bar + controls */
 performance-editor-timeline {
   grid-area: timeline;
   display: flex;
-  align-items: center;
-  padding: 2rem;
 }
 
-.gisst-Performance-editor-media {
-  border: 2px solid darkorange;
-  display: flex;
-  flex-grow: 1 1 auto;
-  aspect-ratio: 1 / 1;
-  min-width: 0;
-  justify-content: center;
-  align-items: center;
-}
-
-.gisst-Performance-editor-control-bar {
-  border: 2px solid darkorange;
-  display: flex;
-  gap: 1rem;
-}
-
-.gisst-Performance-editor-timeline {
+.gisst-Performance-editor-timeline-bar {
   border: 2px solid orange;
   background-color: rgba(236, 192, 110, 0.432);
-  flex: 1;
   display: flex;
   justify-content: center;
+  align-self: center;
+  min-height: 100px;
+  min-width: 100%;
   padding: 1rem;
-}
-
-button {
-  padding: 8px;
 }
