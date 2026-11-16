@@ -1,14 +1,9 @@
 import html from "../html/perf-editor-sidebar.html?raw";
+import { PerformanceEditorElement } from "./perf-editor-element";
 
-class PerformanceEditorSidebar extends HTMLElement {
-  connectedCallback() {
-    if (this.childElementCount > 0) {
-      return;
-    }
-
-    const template = document.createElement("template");
-    template.innerHTML = html;
-    this.append(template.content.cloneNode(true));
+class PerformanceEditorSidebar extends PerformanceEditorElement {
+  constructor() {
+    super(html);
   }
 }
 

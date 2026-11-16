@@ -1,14 +1,9 @@
 import html from "../html/perf-editor-controls.html?raw";
+import { PerformanceEditorElement } from "./perf-editor-element";
 
-class PerformanceEditorControls extends HTMLElement {
-  connectedCallback() {
-    if (this.childElementCount > 0) {
-      return;
-    }
-
-    const template = document.createElement("template");
-    template.innerHTML = html;
-    this.append(template.content.cloneNode(true));
+class PerformanceEditorControls extends PerformanceEditorElement {
+  constructor() {
+    super(html);
   }
 }
 
