@@ -38,11 +38,9 @@ button {
   gap: 0.5rem;
 }
 
-.gisst-Performance-editor-body>* {
+.gisst-Performance-editor-body > * {
   border: 2px solid cornflowerblue;
 }
-
-
 
 /* ---- grid children ----  */
 
@@ -85,6 +83,24 @@ performance-editor-controls {
   flex: 1.5;
   justify-content: center;
   gap: 8px;
+}
+
+.gisst-Performance-editor-in {
+  transform: scaleX(-1);
+}
+
+.gisst-Performance-editor-in,
+.gisst-Performance-editor-out {
+  width: 1.5em;
+  height: auto;
+}
+
+.gisst-Performance-editor-seek-back,
+.gisst-Performance-editor-play,
+.gisst-Performance-editor-pause,
+.gisst-Performance-editor-seek-forward {
+  width: 1.75em;
+  height: auto;
 }
 
 .gisst-Performance-editor-control-left,
