@@ -115,6 +115,7 @@ editor-timeline {
   gap: 8px;
   min-height: 72px;
   padding: 8px;
+  overflow-x: scroll;
 }
 
 .editor-timeline-empty {
@@ -241,10 +242,11 @@ editor-replay-card[hidden] {
 
 .editor-card {
   display: grid;
+  width: 182px;
   grid-template-columns: 1fr 1fr;
   grid-template-rows: 1fr;
   gap: 4px;
-  width: 140px;
+  min-height: 140px;
   padding: 8px;
   border-radius: 3%;
   background: var(--gisst-light-theme-card-bg);
@@ -295,4 +297,15 @@ editor-replay-card[hidden] {
 .editor-card-time {
   min-height: 1em;
   margin: 0;
+}
+
+/* temporary colors for the state/performance/save elements */
+editor-save-card > .editor-card {
+  background-color: #ffdddd;
+}
+editor-state-card > .editor-card {
+  background-color: #ddffdd;
+}
+editor-replay-card > .editor-card {
+  background-color: #ddddff;
 }

@@ -6,6 +6,7 @@ declare global {
     "gisst-zoom": CustomEvent<string>;
     "gisst-fullscreen": CustomEvent;
     "gisst-save-state": CustomEvent;
+    "gisst-save-save": CustomEvent;
     "gisst-start-performance": CustomEvent;
     "gisst-finish-performance": CustomEvent;
     "gisst-load-state": CustomEvent;

@@ -40,6 +40,9 @@ class EditorControls extends GisstElement {
     const stopButton = this.querySelector<HTMLButtonElement>(
       "#editor-controls-stop",
     )!;
+    const testSaveButton = this.querySelector<HTMLButtonElement>(
+      "#editor-controls-save-save",
+    )!;
     const fullscreenButton = this.querySelector<HTMLButtonElement>(
       "#editor-controls-fullscreen",
     )!;
@@ -94,6 +97,11 @@ class EditorControls extends GisstElement {
     stopButton.addEventListener("click", () => {
       this.setActive(stopButton);
       this.dispatchEvent(new CustomEvent("gisst-finish-performance"));
+    });
+
+    testSaveButton.addEventListener("click", () => {
+      this.setActive(testSaveButton);
+      this.dispatchEvent(new CustomEvent("gisst-save-save"));
     });
 
     document.addEventListener("click", (event) => {

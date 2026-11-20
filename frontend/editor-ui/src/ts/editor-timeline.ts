@@ -25,7 +25,42 @@ class EditorTimeline extends GisstElement {
     //listen for tab event and call handleTabChange
     const layout = this.closest("editor-layout");
     layout?.addEventListener("gisst-tab", this.handleTabChange);
+    //listeners for adding cards
+    const controls = document.querySelector("editor-controls")!;
+    controls.addEventListener("gisst-save-state", this.appendState);
+    controls.addEventListener("gisst-finish-performance", this.appendReplay);
+    controls.addEventListener("gisst-save-save", this.appendSave);
   }
+
+  //should probably eventually take arguments with the state info
+  private appendState = (_e: GisstEvents["gisst-save-state"]) => {
+    const card = document.createElement("editor-state-card");
+
+    //attach dummy data
+    card.setAttribute("name", "New State");
+    card.setAttribute("time", "Now");
+    this.querySelector(".editor-timeline-row")!.append(card);
+  };
+
+  private appendReplay = (_e: GisstEvents["gisst-finish-performance"]) => {
+    const card = document.createElement("editor-replay-card");
+
+    //attach dummy data
+    card.setAttribute("name", "New Replay");
+    card.setAttribute("description", "description here");
+    card.setAttribute("time", "Now");
+    this.querySelector(".editor-timeline-row")!.append(card);
+  };
+
+  private appendSave = (_e: GisstEvents["gisst-save-save"]) => {
+    const card = document.createElement("editor-save-card");
+
+    //attach dummy data
+    card.setAttribute("name", "New Save");
+    card.setAttribute("description", "description here");
+    card.setAttribute("time", "Now");
+    this.querySelector(".editor-timeline-row")!.append(card);
+  };
 
   get filter() {
     return this.filterValue;
