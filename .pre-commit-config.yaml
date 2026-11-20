@@ -1,26 +1,40 @@
-default_install_hook_types: [pre-commit, pre-push]
+default_install_hook_types: [pre-commit, post-commit, pre-push]
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0  # Use the ref you want to point at
     hooks:
     - id: trailing-whitespace
+      stages: ["pre-commit", "pre-push"]
     - id: check-added-large-files
+      stages: ["pre-commit", "pre-push"]
     - id: check-case-conflict
+      stages: ["pre-commit", "pre-push"]
     - id: check-executables-have-shebangs
+      stages: ["pre-commit", "pre-push"]
     - id: check-illegal-windows-names
+      stages: ["pre-commit", "pre-push"]
     - id: check-json
+      stages: ["pre-commit", "pre-push"]
     - id: check-merge-conflict
+      stages: ["pre-commit", "pre-push"]
     - id: check-symlinks
+      stages: ["pre-commit", "pre-push"]
     - id: check-toml
+      stages: ["pre-commit", "pre-push"]
     - id: check-yaml
+      stages: ["pre-commit", "pre-push"]
     - id: forbid-submodules
+      stages: ["pre-commit", "pre-push"]
     - id: mixed-line-ending
+      stages: ["pre-commit", "pre-push"]
     - id: no-commit-to-branch
       args: [--branch, main]
+      stages: ["pre-commit", "pre-push"]
   - repo: https://code.forgejo.org/forgejo/runner
     rev: v11.1.1
     hooks:
     - id: forgejo-runner-validate
+      stages: ["pre-commit", "pre-push"]
   - repo: local
     hooks:
       - id: trufflehog
@@ -64,7 +78,9 @@ repos:
         pass_filenames: false
         files: ^backend/
         types_or: [rust,toml]
-        stages: [pre-commit, pre-push]
+        always_run: true
+        stages: [post-commit, pre-push]
+        log_file: post-commit.backend.fail.log
       - id: frontend-check
         name: frontend check
         description: Run frontend checks
@@ -80,4 +96,14 @@ repos:
         pass_filenames: false
         entry: hooks/frontend-unsafe-check.sh
         files: ^frontend/
-        stages: [pre-commit, pre-push]
+        always_run: true
+        stages: [post-commit, pre-push]
+        log_file: post-commit.frontend.fail.log
+      - id: post-commit-hook-cleanup
+        name: reset after failed tests
+        description: git reset --soft if any post-commit hook failed
+        language: unsupported_script
+        entry: hooks/post-commit-hook-cleanup.sh
+        always_run: true
+        stages: [post-commit]
+
