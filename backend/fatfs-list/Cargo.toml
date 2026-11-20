@@ -1,0 +1,19 @@
+[package]
+name = "fatfs-list"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default=[]
+fatfs_logging=["fatfs/log_level_trace"]
+
+[dependencies]
+fatfs = { git = "https://github.com/rafalh/rust-fatfs/", rev = "c4b88477b22ca7e5131fbd8891f62a5deaa88e6e" }
+mbrman.workspace = true
+tree_magic_mini = { workspace = true, features = ["with-gpl-data"] }
+fscommon.workspace = true
+tracing.workspace = true
+zip = { workspace = true, features = ["deflate"] }
+thiserror.workspace = true
+serde.workspace = true

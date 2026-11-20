@@ -4,7 +4,8 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 
-# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+[package.metadata.cargo-machete]
+ignored = ["md-5"]
 
 [dependencies]
 walkdir.workspace = true
@@ -22,6 +23,6 @@ rdb-sys.workspace = true
 chrono = { workspace = true, features = ["clock"] }
 md-5.workspace = true
 digest-io.workspace = true
-base16ct                = { workspace = true, features = ["alloc"] }
+base16ct = { workspace = true, features = ["alloc"] }
 regex.workspace = true
 chd.workspace = true

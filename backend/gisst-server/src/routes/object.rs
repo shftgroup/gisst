@@ -53,10 +53,13 @@ async fn get_single_object(
 
     Ok(
         (if accept.is_none() || accept.as_ref().is_some_and(|hv| hv.contains("text/html")) {
-            use gisst::fslist::{file_to_path, is_disk_image, recursive_listing};
+            use fatfs_list::{is_disk_image, recursive_listing};
             let object_page = app_state.templates.get_template("object_listing.html")?;
             // TODO reuse cookie instead of reloading every time
-            let path = file_to_path(&app_state.root_storage_path, &file);
+            let path = std::path::PathBuf::from(&format!(
+                "{}/{}",
+                app_state.root_storage_path, file.file_dest_path
+            ));
             let directory = if is_disk_image(&path) {
                 inc_metric!(conn, fslist_recursive_listing, 1, path = path.to_str());
                 let image = std::fs::File::open(path)?;
@@ -90,7 +93,7 @@ async fn get_subobject(
     Path((id, subpath)): Path<(Uuid, String)>,
     auth: axum_login::AuthSession<auth::AuthBackend>,
 ) -> Result<axum::response::Response, ServerError> {
-    use gisst::fslist::{file_to_path, get_file_at_path, is_disk_image};
+    use fatfs_list::{get_file_at_path, is_disk_image};
     tracing::Span::current().record(
         "userid",
         auth.user().await.as_ref().map(|u| u.creator_id.to_string()),
@@ -111,7 +114,10 @@ async fn get_subobject(
                 table: Table::File,
                 uuid: object.file_id,
             })?;
-    let path = file_to_path(&app_state.root_storage_path, &file);
+    let path = std::path::PathBuf::from(&format!(
+        "{}/{}",
+        app_state.root_storage_path, file.file_dest_path
+    ));
     let (mime, data) = {
         let subpath = subpath.clone();
         let is_disk = is_disk_image(&path);

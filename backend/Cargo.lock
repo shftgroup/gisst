@@ -483,7 +483,7 @@ checksum = "157a8ba7b480713b56f4c09fd13fc3e0a22a5dfab8097ba61cbc5feef950788a"
 dependencies = [
  "glob",
  "libc",
- "libloading",
+ "libloading 0.8.9",
 ]
 
 [[package]]
@@ -826,7 +826,7 @@ version = "0.5.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ab8ecd87370524b461f8557c119c405552c396ed91fc0a8eec68679eab26f94a"
 dependencies = [
- "libloading",
+ "libloading 0.8.9",
 ]
 
 [[package]]
@@ -940,6 +940,20 @@ dependencies = [
  "bitflags",
  "chrono",
  "log",
+]
+
+[[package]]
+name = "fatfs-list"
+version = "0.2.4"
+dependencies = [
+ "fatfs",
+ "fscommon",
+ "mbrman",
+ "serde",
+ "thiserror 2.0.21",
+ "tracing",
+ "tree_magic_mini",
+ "zip",
 ]
 
 [[package]]
@@ -1206,11 +1220,8 @@ dependencies = [
  "bytes",
  "chrono",
  "digest-io",
- "fatfs",
- "fscommon",
  "futures",
  "log",
- "mbrman",
  "md-5",
  "num-traits",
  "opentelemetry",
@@ -1221,9 +1232,7 @@ dependencies = [
  "thiserror 2.0.21",
  "tokio",
  "tracing",
- "tree_magic_mini",
  "uuid",
- "zip",
 ]
 
 [[package]]
@@ -1282,7 +1291,7 @@ dependencies = [
  "base64 0.23.1",
  "bytes",
  "chrono",
- "config",
+ "fatfs-list",
  "futures",
  "gisst",
  "minijinja",
@@ -1967,6 +1976,16 @@ name = "libloading"
 version = "0.8.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d7c4b02199fee7c5d21a5ae7d8cfa79a6ef5bb2fc834d6e9058e89c825efdc55"
+dependencies = [
+ "cfg-if",
+ "windows-link",
+]
+
+[[package]]
+name = "libloading"
+version = "0.9.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a1832accd5a4ca2795ace4d05d15c4039be15b62d3b950eff99746a990e3cc10"
 dependencies = [
  "cfg-if",
  "windows-link",
@@ -2958,7 +2977,7 @@ dependencies = [
  "gisst-rust-libretro-sys",
  "gl",
  "libc",
- "libloading",
+ "libloading 0.9.1",
  "surfman",
  "syn 3.0.10",
 ]
