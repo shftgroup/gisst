@@ -7,6 +7,7 @@ license.workspace = true
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
+search-api.workspace = true
 walkdir.workspace = true
 config = { workspace = true, features = ["toml"] }
 uuid = { workspace = true, features = ["serde", "v4"] }

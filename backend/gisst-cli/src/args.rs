@@ -50,6 +50,8 @@ pub enum GISSTCliError {
     FileSize(std::num::TryFromIntError),
     #[error("search index error")]
     SearchIndex(#[from] gisst::error::SearchIndex),
+    #[error("Low-level Meilisearch error")]
+    Meili(#[from] search_api::MeiliError),
     #[error("Integer too big")]
     IntegerTooBig(#[from] std::num::TryFromIntError),
     #[error("No defined core {0}:{1}:{2}")]

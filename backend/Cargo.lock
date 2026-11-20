@@ -1202,7 +1202,6 @@ name = "gisst"
 version = "0.2.4"
 dependencies = [
  "async-compression",
- "async-trait",
  "base16ct",
  "bytes",
  "chrono",
@@ -1210,16 +1209,12 @@ dependencies = [
  "fatfs",
  "fscommon",
  "futures",
- "futures-core",
- "futures-io",
  "log",
  "mbrman",
  "md-5",
- "meilisearch-sdk",
  "num-traits",
  "opentelemetry",
- "pin-project-lite",
- "reqwest",
+ "search-api",
  "serde",
  "serde_with",
  "sqlx",
@@ -1228,7 +1223,6 @@ dependencies = [
  "tracing",
  "tree_magic_mini",
  "uuid",
- "yaup",
  "zip",
 ]
 
@@ -1244,6 +1238,7 @@ dependencies = [
  "env_logger",
  "gisst",
  "log",
+ "search-api",
  "serde",
  "serde_json",
  "sqlx",
@@ -1300,6 +1295,7 @@ dependencies = [
  "opentelemetry_sdk",
  "reqwest",
  "rustls",
+ "search-api",
  "secrecy",
  "serde",
  "serde_json",
@@ -3102,6 +3098,21 @@ name = "scopeguard"
 version = "1.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
+
+[[package]]
+name = "search-api"
+version = "0.2.4"
+dependencies = [
+ "async-trait",
+ "bytes",
+ "futures-core",
+ "futures-io",
+ "meilisearch-sdk",
+ "pin-project-lite",
+ "reqwest",
+ "serde",
+ "yaup",
+]
 
 [[package]]
 name = "secrecy"

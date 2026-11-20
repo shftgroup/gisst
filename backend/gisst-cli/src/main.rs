@@ -34,7 +34,7 @@ async fn main() -> Result<(), GISSTCliError> {
         .filter_level(args.verbose.log_level_filter())
         .init();
 
-    let indexer = gisst::search::MeiliIndexer::new(&args.meili_url, &args.meili_api_key)?;
+    let indexer = search_api::MeiliIndexer::new(&args.meili_url, &args.meili_api_key)?;
     if let Commands::InitIndices = args.command {
         info!("Not using DB or config, just initializing indices");
         indexer.init_indices().await?;
