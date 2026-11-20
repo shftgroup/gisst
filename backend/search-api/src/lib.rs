@@ -28,14 +28,16 @@ impl MeiliIndexer {
     }
     /// # Errors
     /// Fails if the API can't be accessed
-    async fn create_index(&self, idx: &str, key: &str) -> Result<Index, MeiliError> {
-        if let Ok(idx) = self.meili.get_index(idx).await {
+    async fn create_index(&self, idx_name: &str, key: &str) -> Result<Index, MeiliError> {
+        if let Ok(idx) = self.meili.get_index(idx_name).await {
+            println!("Using already-created index for {idx_name}");
             return Ok(idx);
         }
-        let task = self.meili.create_index(idx, Some(key)).await?;
+        let task = self.meili.create_index(idx_name, Some(key)).await?;
 
         // Wait for the task to complete
         let task = task.wait_for_completion(&self.meili, None, None).await?;
+        println!("Created new index for {idx_name}");
 
         // Try to get the inner index if the task succeeded
         Ok(task.try_make_index(&self.meili).unwrap())

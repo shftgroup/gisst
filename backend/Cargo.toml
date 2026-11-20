@@ -1,5 +1,5 @@
 [workspace]
-members = ["gisst", "server-types", "gisst-server", "gisst-cli", "ingest", "mirror-rdb", "rdb-sys", "ra-video-worker", "ra-video-genvideo", "search-api"]
+members = ["gisst", "server-types", "gisst-server", "gisst-cli", "ingest", "mirror-rdb", "rdb-sys", "ra-video-worker", "ra-video-genvideo", "search-api", "init-indices"]
 resolver = "3"
 
 [workspace.package]
@@ -64,7 +64,7 @@ server-types = { path = "server-types" }
 sqlx = { version = "0.9", default-features = false }
 surfman = { version = "0.14", features = ["sm-wayland-default"]}
 thiserror = "2.0.21"
-tokio = "1.54"
+tokio = {version="1.54",features=["full"]}
 tower = "0.5.3"
 tower-http = "0.7"
 tower-sessions = "0.15"

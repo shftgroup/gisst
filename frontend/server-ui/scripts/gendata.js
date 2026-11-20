@@ -1,18 +1,18 @@
 import { Meilisearch } from "meilisearch";
-
-console.log("Please make sure a meilisearch instance is running at :7701");
+const host = process.argv[2] ?? "localhost:7701";
+console.log(`Please make sure a meilisearch instance is running at ${host}`);
 console.log(
-  "e.g.: cd backend/meili; ./meilisearch --no-analytics --master-key test-api-key --env development --db-path ./test --http-addr localhost:7701",
+  `e.g.: cd backend/meili; ./meilisearch --no-analytics --master-key test-api-key --env development --db-path ./test --http-addr ${host}`,
 );
 console.log(
   "You also need to initialize the indices before running this script, e.g.:",
 );
 console.log(`
-  cd backend; MEILI_URL=http://localhost:7701 MEILI_API_KEY=test-api-key cargo run --bin gisst-cli -- init-indices
+  cd backend; cargo run --bin init-indices -- ${host} $MEILI_API_KEY
 `);
 
 const client = new Meilisearch({
-  host: process.argv[2] ?? "http://localhost:7701",
+  host,
   apiKey: "test-api-key",
 });
 

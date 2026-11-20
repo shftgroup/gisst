@@ -1746,6 +1746,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "init-indices"
+version = "0.2.4"
+dependencies = [
+ "search-api",
+ "tokio",
+]
+
+[[package]]
 name = "ipnet"
 version = "2.12.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"

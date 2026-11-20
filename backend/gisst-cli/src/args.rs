@@ -50,8 +50,6 @@ pub enum GISSTCliError {
     FileSize(std::num::TryFromIntError),
     #[error("search index error")]
     SearchIndex(#[from] gisst::error::SearchIndex),
-    #[error("Low-level Meilisearch error")]
-    Meili(#[from] search_api::MeiliError),
     #[error("Integer too big")]
     IntegerTooBig(#[from] std::num::TryFromIntError),
     #[error("No defined core {0}:{1}:{2}")]
@@ -194,8 +192,6 @@ pub enum Commands {
     /// Recalculate file sizes and compressed sizes
     RecalcSizes,
 
-    /// Set up search index state in the search indexer
-    InitIndices,
     /// Dump all works, states, saves, etc into search indexer
     Reindex,
 

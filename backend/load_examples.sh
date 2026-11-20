@@ -31,10 +31,11 @@ fi
 find examples/data/ -type f -exec touch -t 202401010101.01 '{}' ';'
 
 # Build most recent GISST Command Line Interface
+cargo build --bin init-indices
 cargo build --bin gisst-cli
 
 # Initialize search index
-./target/debug/gisst-cli init-indices
+./target/debug/init-indices $MEILI_URL $MEILI_API_KEY
 
 # Create default creator
 uuid_0=00000000000000000000000000000000
