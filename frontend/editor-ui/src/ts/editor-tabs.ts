@@ -23,7 +23,12 @@ class EditorTabs extends GisstElement {
           button.classList.add("is-active");
         }
 
-        this.dispatchEvent(new CustomEvent("gisst-tab", { detail: { tabId } }));
+        const layout = this.closest<EditorLayout>("editor-layout");
+        layout?.dispatchEvent(
+          new CustomEvent("gisst-tab", {
+            detail: { tabId },
+          }),
+        );
       });
     });
   }
