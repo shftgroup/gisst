@@ -57,7 +57,7 @@ class EditorTimeline extends GisstElement {
     cards.forEach((card) => {
       switch (this.filter) {
         case "all":
-          card.hidden = card.matches("editor-save-card");
+          card.hidden = false;
           break;
         case "performances":
           card.hidden = !card.matches("editor-replay-card");
