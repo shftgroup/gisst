@@ -76,3 +76,6 @@ vault_pw
 dist/
 node_modules/
 replay-video-cache/
+deploy/config/production.toml
+deploy/data
+deploy/nginx/certs

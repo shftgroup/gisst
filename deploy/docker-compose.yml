@@ -1,0 +1,69 @@
+name: gisst
+
+services:
+  gisst:
+    image: gisst:latest
+    pull_policy: build
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    container_name: gisst
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      meilisearch:
+        condition: service_healthy
+    environment:
+      GISST_ENV: production
+    volumes:
+      - ./data/gisst:/app/backend/data
+      - ./config/production.toml:/app/backend/config/production.toml:ro
+
+  nginx:
+    image: nginx:stable-alpine
+    container_name: gisst_nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      GISST_SERVER_NAME: ${GISST_SERVER_NAME:?missing GISST_SERVER_NAME}
+    volumes:
+      - ./nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
+    depends_on:
+      - gisst
+      - meilisearch
+
+  db:
+    image: postgres:18
+    container_name: gisst_db
+    restart: unless-stopped
+    # set shared memory limit when using docker compose
+    shm_size: 128mb
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-gisst}
+      POSTGRES_USER: ${POSTGRES_USER:-gisst}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?missing POSTGRES_PASSWORD}
+    volumes:
+      - ./data/db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-gisst} -d ${POSTGRES_DB:-gisst}"]
+      interval: 10s
+      timeout: 5s
+
+  meilisearch:
+    image: getmeili/meilisearch:v1.56.2
+    container_name: gisst_meili
+    restart: unless-stopped
+    environment:
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:?missing MEILI_MASTER_KEY}
+      MEILI_ENV: production
+      MEILI_NO_ANALYTICS: "true"
+    volumes:
+      - ./data/meili:/meili_data
+    healthcheck:
+      test: ["CMD-SHELL", "set -o pipefail; curl -fsS http://localhost:7700/health | grep -q '{\"status\":\"available\"}'"]
+      interval: 10s
+      timeout: 5s
