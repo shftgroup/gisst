@@ -22,8 +22,8 @@ button {
   padding: 8px;
 }
 
-/* grid template for layout of custom elements */
-/* define grid child sizes here instead of in individual children */
+/* Grid template for layout of custom elements */
+/* Define grid child sizes here instead of in individual children */
 .gisst-Performance-editor-body {
   min-height: 100vh;
   border: 2px solid red;
@@ -42,13 +42,13 @@ button {
   border: 2px solid cornflowerblue;
 }
 
-/* ---- grid children ----  */
+/* ---- Grid Children ----  */
 
 .gisst-Performance-editor-header {
   grid-area: header;
 }
 
-/* media window + control bar */
+/* Media Window + Control Bar */
 .gisst-Performance-editor-area-player {
   grid-area: player;
   display: flex;
@@ -118,7 +118,7 @@ performance-editor-controls {
   gap: 24px;
 }
 
-/* sidebar details form + export */
+/* Sidebar Details Form + Export */
 performance-editor-sidebar {
   grid-area: sidebar;
   display: flex;
@@ -139,11 +139,20 @@ performance-editor-sidebar {
   gap: 12px;
 }
 
+.gisst-Performance-editor-sidebar-form > label,
+input {
+  display: block;
+}
+
+.gisst-Performance-editor-sidebar-more-info > span {
+  display: block;
+}
+
 .gisst-Performance-editor-sidebar-bottom {
   align-self: flex-end;
 }
 
-/* timeline bar + controls */
+/* Timeline Bar + Controls */
 performance-editor-timeline {
   grid-area: timeline;
   display: flex;

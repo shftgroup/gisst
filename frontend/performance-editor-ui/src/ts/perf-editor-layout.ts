@@ -5,6 +5,7 @@ class PerformanceEditorLayout extends PerformanceEditorElement {
   constructor() {
     super(html);
 
+    // Control Bar
     this.addEventListener("performance-editor-controls-mark-in", () => {
       console.log("Mark In!!!");
     });
@@ -23,6 +24,11 @@ class PerformanceEditorLayout extends PerformanceEditorElement {
 
     this.addEventListener("performance-editor-controls-mark-out", () => {
       console.log("Mark Out!!!");
+    });
+
+    // Sidebar
+    this.addEventListener("performance-editor-sidebar-export", () => {
+      console.log("Export!!!");
     });
   }
 }

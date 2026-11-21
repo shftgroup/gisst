@@ -1,18 +1,37 @@
 <div class="gisst-Performance-editor-sidebar-details">
-  <p>Performance details</p>
+  <p>Performance Details:</p>
   <div class="gisst-Performance-editor-sidebar-form">
-    <label for="name">name:</label>
-    <input type="text" id="name" />
-    <label for="description">description:</label>
-    <input type="text" id="name" />
+    <label for="perf-editor-sidebar-name">New Name:</label>
+    <input type="text" id="perf-editor-sidebar-name" />
+    <label for="perf-editor-sidebar-description">New Description:</label>
+    <input type="text" id="perf-editor-sidebar-description" />
   </div>
 
   <div class="gisst-Performance-editor-sidebar-info">
     <p>Duration 0:01</p>
     <p>1000 frames</p>
   </div>
+
+  <p>Other Details:</p>
+  <div class="gisst-Performance-editor-sidebar-more-info">
+    <span>Old Name:</span>
+    <span id="perf-editor-sidebar-old-name">...</span>
+    <span>Old Description:</span>
+    <span id="perf-editor-sidebar-old-description">...</span>
+    <span>Game Name:</span>
+    <span id="perf-editor-sidebar-game-name">...</span>
+    <span>Game Platform:</span>
+    <span id="perf-editor-sidebar-game-platform">...</span>
+    <span>Game Version:</span>
+    <span id="perf-editor-sidebar-game-version">...</span>
+  </div>
 </div>
 
 <div class="gisst-Performance-editor-sidebar-bottom">
-  <button type="button">export</button>
+  <button
+    type="button"
+    id="perf-editor-sidebar-export"
+    title="Export"
+    aria-label="Export"
+  ></button>
 </div>
