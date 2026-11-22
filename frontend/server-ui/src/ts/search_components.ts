@@ -134,11 +134,11 @@ export function play_actions(
   can_clone: boolean,
   html: HTML,
 ): Ret {
-  const url = `${base_url}/play/${instance}${modeltype != instance ? `?${modeltype}=${id}` : ""}`;
+  const url = `${base_url}/play/${instance}${modeltype !== "instance" ? `?${modeltype}=${id}` : ""}`;
   const cite_url = url.replace("/play/", "/data/");
   const clone_url = `${base_url}/instances/${instance}/clone?${modeltype}=${id}`;
   const record_url =
-    modeltype == "instance"
+    modeltype === "instance"
       ? `${url}?boot_into_record=true`
       : `${url}&boot_into_record=true`;
   return html`<a
@@ -154,7 +154,7 @@ export function play_actions(
       <img src="${SVG_PLAY}" width="24" height="24" />
     </a>
     ${
-      modeltype != "performance"
+      modeltype !== "performance"
         ? html`
             <a
               class="gisst-Search-btn gisst-Search-btn-secondary gisst-Search-btn-text-only"
