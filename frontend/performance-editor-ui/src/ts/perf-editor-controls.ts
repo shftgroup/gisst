@@ -64,12 +64,13 @@ class PerformanceEditorControlsMarkOutEvent extends Event {
   }
 }
 
-class PerformanceEditorControls extends PerformanceEditorElement {
+export class PerformanceEditorControls extends PerformanceEditorElement {
   private in_button: HTMLButtonElement;
   private seek_back_button: HTMLButtonElement;
   private play_pause_button: HTMLButtonElement;
   private seek_forward_button: HTMLButtonElement;
   private out_button: HTMLButtonElement;
+  private timestamp: HTMLElement;
   private playing_value = false;
 
   constructor() {
@@ -89,6 +90,9 @@ class PerformanceEditorControls extends PerformanceEditorElement {
     )!;
     this.out_button = this.shadow.querySelector<HTMLButtonElement>(
       "#perf-editor-control-out",
+    )!;
+    this.timestamp = this.shadow.querySelector<HTMLElement>(
+      "#perf-editor-control-timestamp",
     )!;
 
     const in_icon = set_button_icon(in_out_icon_raw, this.in_button);
@@ -152,6 +156,15 @@ class PerformanceEditorControls extends PerformanceEditorElement {
     if (value !== old_value) {
       this.dispatchEvent(new PerformanceEditorControlsPlayPauseEvent(value));
     }
+  }
+
+  update_timestamp(currentTime: number) {
+    // convert to 00:00:00 format
+    const date = new Date(0);
+    date.setSeconds(Math.round(currentTime));
+    const timestamp = date.toISOString().substring(11, 19);
+
+    this.timestamp.textContent = timestamp;
   }
 }
 

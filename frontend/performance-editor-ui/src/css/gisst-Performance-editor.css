@@ -66,6 +66,10 @@ performance-editor-player {
   flex: 1;
 }
 
+#perf-editor-video-player {
+  display: none;
+}
+
 performance-editor-controls {
   border: 2px solid darkorange;
   display: flex;
