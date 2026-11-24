@@ -4,6 +4,7 @@ import {
   PerformanceEditorElement,
   set_button_icon,
 } from "./perf-editor-element";
+import { Replay, Work } from "./perf-editor-layout";
 
 declare global {
   interface HTMLElementEventMap {
@@ -20,11 +21,11 @@ class PerformanceEditorSidebarExportEvent extends Event {
   }
 }
 
-class PerformanceEditorSidebar extends PerformanceEditorElement {
+export class PerformanceEditorSidebar extends PerformanceEditorElement {
   private name_input: HTMLInputElement;
   private description_input: HTMLInputElement;
-  private old_name_span: HTMLSpanElement;
-  private old_description_span: HTMLSpanElement;
+  private original_name_span: HTMLSpanElement;
+  private original_description_span: HTMLSpanElement;
   private game_name_span: HTMLSpanElement;
   private game_platform_span: HTMLSpanElement;
   private game_version_span: HTMLSpanElement;
@@ -39,11 +40,11 @@ class PerformanceEditorSidebar extends PerformanceEditorElement {
     this.description_input = this.shadow.querySelector<HTMLInputElement>(
       "#perf-editor-sidebar-description",
     )!;
-    this.old_name_span = this.shadow.querySelector<HTMLSpanElement>(
-      "#perf-editor-sidebar-old-name",
+    this.original_name_span = this.shadow.querySelector<HTMLSpanElement>(
+      "#perf-editor-sidebar-original-name",
     )!;
-    this.old_description_span = this.shadow.querySelector<HTMLSpanElement>(
-      "#perf-editor-sidebar-old-description",
+    this.original_description_span = this.shadow.querySelector<HTMLSpanElement>(
+      "#perf-editor-sidebar-original-description",
     )!;
     this.game_name_span = this.shadow.querySelector<HTMLSpanElement>(
       "#perf-editor-sidebar-game-name",
@@ -82,20 +83,20 @@ class PerformanceEditorSidebar extends PerformanceEditorElement {
     this.description_input.value = description;
   }
 
-  get old_name() {
-    return this.old_name_span.textContent;
+  get original_name() {
+    return this.original_name_span.textContent;
   }
 
-  set old_name(name: string) {
-    this.old_name_span.textContent = name;
+  set original_name(name: string) {
+    this.original_name_span.textContent = name;
   }
 
-  get old_description() {
-    return this.old_description_span.textContent;
+  get original_description() {
+    return this.original_description_span.textContent;
   }
 
-  set old_description(description: string) {
-    this.old_description_span.textContent = description;
+  set original_description(description: string) {
+    this.original_description_span.textContent = description;
   }
 
   get game_name() {
@@ -120,6 +121,17 @@ class PerformanceEditorSidebar extends PerformanceEditorElement {
 
   set game_version(version: string) {
     this.game_version_span.textContent = version;
+  }
+
+  update_original_replay(replay: Replay) {
+    this.original_name = replay.replay_name;
+    this.original_description = replay.replay_description;
+  }
+
+  update_game_data(work: Work) {
+    this.game_name = work.work_name;
+    this.game_platform = work.work_platform;
+    this.game_version = work.work_version;
   }
 }
 
