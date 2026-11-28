@@ -19,6 +19,7 @@ class PerformanceEditorTimelineSeekEvent extends Event {
 export class PerformanceEditorTimeline extends PerformanceEditorElement {
   private timeline: HTMLElement;
   private playhead: HTMLElement;
+  private _playhead_pos = 0;
 
   constructor() {
     super(html);
@@ -26,15 +27,30 @@ export class PerformanceEditorTimeline extends PerformanceEditorElement {
     this.timeline = this.shadow.querySelector<HTMLElement>("#timeline-bar")!;
     this.playhead =
       this.shadow.querySelector<HTMLElement>("#timeline-playhead")!;
+    this.playhead_pos = 0.5;
+  }
 
-    const rect = this.timeline.getBoundingClientRect();
-    const playhead_center = this.playhead.getBoundingClientRect().width / 2;
-
+  connectedCallback() {
     this.timeline.addEventListener("click", (e) => {
       // get x pos of the click and move playhead
-      const pos = (e.pageX - rect.left) / this.timeline.offsetWidth;
-      this.playhead.style.left = `${e.pageX + playhead_center}px`;
-      this.dispatchEvent(new PerformanceEditorTimelineSeekEvent(pos));
+      const rect = this.timeline.getBoundingClientRect();
+
+      this.playhead_pos =
+        (e.clientX - rect.left - this.timeline.clientLeft) /
+        this.timeline.clientWidth;
+      this.dispatchEvent(
+        new PerformanceEditorTimelineSeekEvent(this.playhead_pos),
+      );
     });
+  }
+
+  get playhead_pos(): number {
+    return this._playhead_pos;
+  }
+
+  set playhead_pos(playhead_pos: number) {
+    const pos = Math.min(1, Math.max(0, playhead_pos));
+    this._playhead_pos = pos;
+    this.playhead.style.left = `${pos * 100}%`;
   }
 }

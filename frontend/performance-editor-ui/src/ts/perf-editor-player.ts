@@ -42,6 +42,12 @@ export class PerformanceEditorPlayer extends PerformanceEditorElement {
     this.video.addEventListener("play", reset_fps);
     this.video.addEventListener("seeked", reset_fps);
 
+    // Set canvas dimensions
+    this.video.addEventListener("loadedmetadata", () => {
+      this.canvas.width = this.video.videoWidth;
+      this.canvas.height = this.video.videoHeight;
+    });
+
     // canvas drawing loop for video frames
     const update_canvas = (
       _now: number,
