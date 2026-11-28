@@ -90,6 +90,7 @@ export class PerformanceEditorLayout extends PerformanceEditorElement {
     this.addEventListener("performance-editor-player-time-update", (ev) => {
       // console.log(e.detail.currentTime());
       this.controls.update_timestamp(ev.current_time);
+      this.timeline.playhead_pos = ev.progress;
     });
 
     // Timeline

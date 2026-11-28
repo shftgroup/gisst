@@ -7,8 +7,16 @@ declare global {
   }
 }
 
+/**
+ * An event emitted when the player has advanced to a new position.
+ * @property {number} current_time - The current time of the video in seconds (as a double)
+ * @property {number} progress - Fraction of the completion of the video (from 0-1)
+ */
 class PerformanceEditorPlayerTimeUpdateEvent extends Event {
-  constructor(public readonly current_time: number) {
+  constructor(
+    public readonly current_time: number,
+    public readonly progress: number,
+  ) {
     super("performance-editor-player-time-update", {
       bubbles: true,
       composed: true,
@@ -71,7 +79,10 @@ export class PerformanceEditorPlayer extends PerformanceEditorElement {
       }
 
       this.dispatchEvent(
-        new PerformanceEditorPlayerTimeUpdateEvent(metadata.mediaTime),
+        new PerformanceEditorPlayerTimeUpdateEvent(
+          metadata.mediaTime,
+          metadata.mediaTime / this.video.duration,
+        ),
       );
 
       frame_info.innerText = metadata.presentedFrames.toString();

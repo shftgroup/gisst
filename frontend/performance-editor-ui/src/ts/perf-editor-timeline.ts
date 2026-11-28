@@ -7,6 +7,10 @@ declare global {
   }
 }
 
+/**
+ * An event emitted when the timeline is seeked to a new position.
+ * @property {number} playhead_pos - The position of the playhead as a fraction from 0-1.
+ */
 class PerformanceEditorTimelineSeekEvent extends Event {
   constructor(public readonly playhead_pos: number) {
     super("performance-editor-timeline-seek", {
@@ -27,7 +31,7 @@ export class PerformanceEditorTimeline extends PerformanceEditorElement {
     this.timeline = this.shadow.querySelector<HTMLElement>("#timeline-bar")!;
     this.playhead =
       this.shadow.querySelector<HTMLElement>("#timeline-playhead")!;
-    this.playhead_pos = 0.5;
+    this.playhead_pos = 0;
   }
 
   connectedCallback() {
