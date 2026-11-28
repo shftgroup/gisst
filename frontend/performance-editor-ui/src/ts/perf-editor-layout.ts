@@ -2,6 +2,7 @@ import html from "../html/perf-editor-layout.html?raw";
 import { PerformanceEditorControls } from "./perf-editor-controls";
 import { PerformanceEditorElement } from "./perf-editor-element";
 import { PerformanceEditorPlayer } from "./perf-editor-player";
+import { PerformanceEditorTimeline } from "./perf-editor-timeline";
 import { PerformanceEditorSidebar } from "./perf-editor-sidebar";
 
 export interface Replay {
@@ -47,6 +48,7 @@ export class PerformanceEditorLayout extends PerformanceEditorElement {
   private _work?: Work;
   private player: PerformanceEditorPlayer;
   private controls: PerformanceEditorControls;
+  private timeline: PerformanceEditorTimeline;
   private sidebar: PerformanceEditorSidebar;
 
   constructor() {
@@ -54,6 +56,7 @@ export class PerformanceEditorLayout extends PerformanceEditorElement {
 
     this.player = this.shadow.querySelector("performance-editor-player")!;
     this.controls = this.shadow.querySelector("performance-editor-controls")!;
+    this.timeline = this.shadow.querySelector("performance-editor-timeline")!;
     this.sidebar = this.shadow.querySelector("performance-editor-sidebar")!;
 
     // Control Bar
@@ -87,6 +90,12 @@ export class PerformanceEditorLayout extends PerformanceEditorElement {
     this.addEventListener("performance-editor-player-time-update", (ev) => {
       // console.log(e.detail.currentTime());
       this.controls.update_timestamp(ev.current_time);
+    });
+
+    // Timeline
+    this.addEventListener("performance-editor-timeline-seek", (e) => {
+      console.log("clicked at: ", e.playhead_pos);
+      this.player.seek_to(e.playhead_pos);
     });
 
     this.addEventListener("performance-editor-sidebar-export", () => {

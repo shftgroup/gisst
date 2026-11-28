@@ -29,6 +29,7 @@ export class PerformanceEditorPlayer extends PerformanceEditorElement {
   }
 
   connectedCallback() {
+    // get video fps and frame count
     const context = this.canvas.getContext("2d");
     const fps = this.shadow.querySelector<HTMLElement>("#fps-info")!;
     const frame_info = this.shadow.querySelector<HTMLElement>("#frame-info")!;
@@ -41,7 +42,7 @@ export class PerformanceEditorPlayer extends PerformanceEditorElement {
     this.video.addEventListener("play", reset_fps);
     this.video.addEventListener("seeked", reset_fps);
 
-    // canvas drawing loop
+    // canvas drawing loop for video frames
     const update_canvas = (
       _now: number,
       metadata: VideoFrameCallbackMetadata,
@@ -67,7 +68,6 @@ export class PerformanceEditorPlayer extends PerformanceEditorElement {
         new PerformanceEditorPlayerTimeUpdateEvent(metadata.mediaTime),
       );
 
-      console.log(metadata.mediaTime);
       frame_info.innerText = metadata.presentedFrames.toString();
       this.video.requestVideoFrameCallback(update_canvas);
     };
@@ -82,8 +82,21 @@ export class PerformanceEditorPlayer extends PerformanceEditorElement {
     this.video.pause();
   }
 
+  seek_end() {
+    this.video.currentTime = this.video.duration - 0.001;
+    // We need this so it actually reaches the end
+    this.video.play();
+  }
+
+  seek_to(playhead_pos: number) {
+    if (playhead_pos === 1) this.seek_end();
+    else this.video.currentTime = playhead_pos * this.video.duration;
+  }
+
   seek_forward() {
-    this.video.currentTime += this.seek_distance;
+    if (this.video.currentTime + this.seek_distance >= this.video.duration)
+      this.seek_end();
+    else this.video.currentTime += this.seek_distance;
   }
 
   seek_back() {
