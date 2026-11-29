@@ -1,5 +1,6 @@
 import html from "../html/perf-editor-timeline.html?raw";
 import { PerformanceEditorElement } from "./perf-editor-element";
+import { PerformanceEditorSegment } from "./perf-editor-segment";
 
 declare global {
   interface HTMLElementEventMap {
@@ -24,6 +25,7 @@ export class PerformanceEditorTimeline extends PerformanceEditorElement {
   private timeline: HTMLElement;
   private playhead: HTMLElement;
   private _playhead_pos = 0;
+  private segments: PerformanceEditorSegment[];
 
   constructor() {
     super(html);
@@ -32,6 +34,11 @@ export class PerformanceEditorTimeline extends PerformanceEditorElement {
     this.playhead =
       this.shadow.querySelector<HTMLElement>("#timeline-playhead")!;
     this.playhead_pos = 0;
+
+    // TODO: Remove hardcoded segment
+    const segment = new PerformanceEditorSegment();
+    this.segments = [segment];
+    this.timeline.appendChild(this.segments[0]);
   }
 
   connectedCallback() {
@@ -56,5 +63,13 @@ export class PerformanceEditorTimeline extends PerformanceEditorElement {
     const pos = Math.min(1, Math.max(0, playhead_pos));
     this._playhead_pos = pos;
     this.playhead.style.left = `${pos * 100}%`;
+  }
+
+  set_segment_in(segment_no: number, segment_in: number) {
+    this.segments[segment_no].setAttribute("in", String(segment_in));
+  }
+
+  set_segment_out(segment_no: number, segment_out: number) {
+    this.segments[segment_no].setAttribute("out", String(segment_out));
   }
 }

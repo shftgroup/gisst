@@ -177,6 +177,15 @@ performance-editor-timeline {
   box-sizing: border-box;
 }
 
+.gisst-Performance-editor-timeline-segment {
+  border: 4px solid purple;
+  position: absolute;
+  top: 50%;
+  min-height: 70px;
+  transform: translateY(-50%);
+  box-sizing: border-box;
+}
+
 #timeline-bar {
   position: relative;
   border: 2px solid orange;
@@ -192,4 +201,5 @@ performance-editor-timeline {
   width: 4px;
   cursor: grab;
   transform: translate(-50%, -50%);
+  box-sizing: border-box;
 }

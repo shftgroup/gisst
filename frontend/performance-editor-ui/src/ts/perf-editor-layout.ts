@@ -61,12 +61,23 @@ export class PerformanceEditorLayout extends PerformanceEditorElement {
 
     // Control Bar
     this.addEventListener("performance-editor-controls-mark-in", () => {
+      this.timeline.set_segment_in(0, this.timeline.playhead_pos);
       console.log("Mark In!!!");
+    });
+
+    this.addEventListener("performance-editor-controls-mark-out", () => {
+      this.timeline.set_segment_out(0, this.timeline.playhead_pos);
+      console.log("Mark Out!!!");
     });
 
     this.addEventListener("performance-editor-controls-seek-back", () => {
       this.player.seek_back();
       console.log("Seek Back!!!");
+    });
+
+    this.addEventListener("performance-editor-controls-seek-forward", () => {
+      this.player.seek_forward();
+      console.log("Seek Forward!!!");
     });
 
     this.addEventListener("performance-editor-controls-play-pause", (ev) => {
@@ -76,15 +87,6 @@ export class PerformanceEditorLayout extends PerformanceEditorElement {
         this.player.pause();
       }
       console.log(ev.playing ? "Playing!!!" : "Paused!!!");
-    });
-
-    this.addEventListener("performance-editor-controls-seek-forward", () => {
-      this.player.seek_forward();
-      console.log("Seek Forward!!!");
-    });
-
-    this.addEventListener("performance-editor-controls-mark-out", () => {
-      console.log("Mark Out!!!");
     });
 
     this.addEventListener("performance-editor-player-time-update", (ev) => {
