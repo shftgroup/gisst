@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT initial_role FROM approved_users WHERE email=$1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "initial_role",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "approved_users",
+            "name": "initial_role"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "3d9f9b726e2412b762a8f328c2e22bb67a3a22b10aa302c4a4586737f98dccc6"
+}

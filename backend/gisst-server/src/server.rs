@@ -58,8 +58,6 @@ impl ServerState {
             !config.http.base_url.ends_with('/'),
             "base_url must not end with slash"
         );
-        let mut user_whitelist_sorted: Vec<String> = config.auth.user_whitelist.clone();
-        user_whitelist_sorted.sort();
         let mut template_environment = minijinja::Environment::new();
         template_environment.set_loader(minijinja::path_loader("gisst-server/src/templates"));
         let indexer = gisst::search::MeiliIndexer::new(
@@ -103,15 +101,27 @@ pub async fn launch(config: &Config) -> Result<()> {
     )?;
     info!("Configured URL is {}", config.http.base_url.clone());
 
-    let mut user_whitelist_sorted: Vec<String> = config.auth.user_whitelist.clone();
-    user_whitelist_sorted.sort();
-
     let app_state = ServerState::with_config(config).await?;
 
     let user_pool = sqlx::postgres::PgPoolOptions::new()
         .connect(config.database.database_url.expose_secret())
         .await
         .unwrap();
+    {
+        use sqlx::Acquire;
+        let mut conn = user_pool.acquire().await?;
+        let mut tx = conn.begin().await?;
+        for user in &config.auth.user_whitelist {
+            info!("Approve {user}");
+            sqlx::query!(
+                r#"INSERT INTO approved_users (email, initial_role, creator_id) VALUES ($1, $2, null) ON CONFLICT DO NOTHING"#,
+                user, auth::User::ROLE_REGULAR
+            )
+                .execute(tx.as_mut())
+                .await?;
+        }
+        tx.commit().await?;
+    }
     let metrics_pool = user_pool.clone();
     let task_pool = user_pool.clone();
     let user_store = auth::AuthBackend::new(
@@ -121,7 +131,6 @@ pub async fn launch(config: &Config) -> Result<()> {
             config.auth.google_client_id.expose_secret(),
             config.auth.google_client_secret.expose_secret(),
         ),
-        user_whitelist_sorted,
         gisst::search::MeiliIndexer::new(&config.search.meili_url, &config.search.meili_api_key)?,
     );
     let session_store = MemoryStore::default();

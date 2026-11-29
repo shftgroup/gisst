@@ -320,8 +320,6 @@ pub struct AuthBackend {
     pool: PgPool,
     client: OAuthClient,
     indexer: gisst::search::MeiliIndexer,
-    #[allow(dead_code)]
-    email_whitelist: Vec<String>,
 }
 impl std::fmt::Debug for AuthBackend {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -329,17 +327,11 @@ impl std::fmt::Debug for AuthBackend {
     }
 }
 impl AuthBackend {
-    pub fn new(
-        pool: PgPool,
-        client: OAuthClient,
-        email_whitelist: Vec<String>,
-        indexer: gisst::search::MeiliIndexer,
-    ) -> Self {
+    pub fn new(pool: PgPool, client: OAuthClient, indexer: gisst::search::MeiliIndexer) -> Self {
         Self {
             pool,
             client,
             indexer,
-            email_whitelist,
         }
     }
     pub fn authorize_url(&self) -> (oauth2::url::Url, CsrfToken) {
@@ -373,13 +365,6 @@ impl AuthBackend {
                 field: "all".to_string(),
             });
         };
-        if !profile
-            .email
-            .as_ref()
-            .is_some_and(|email| self.email_whitelist.contains(email))
-        {
-            return Err(AuthError::UserNotPermitted);
-        }
         Ok((profile, token.access_token().clone()))
     }
     #[cfg(feature = "dummy_auth")]
@@ -414,7 +399,6 @@ impl axum_login::AuthnBackend for AuthBackend {
         if old_state.secret() != new_state.secret() {
             return Err(AuthError::CsrfMissing);
         }
-        let mut connection = self.pool.acquire().await?;
         let (profile, token) = self.do_login(code).await?;
         let mut conn = self.pool.acquire().await?;
         let user = if let Some(mut user) = sqlx::query_as!(
@@ -423,7 +407,7 @@ impl axum_login::AuthnBackend for AuthBackend {
             "https://accounts.google.com",
             profile.sub,
         )
-        .fetch_optional(&mut *connection)
+        .fetch_optional(&mut *conn)
         .await?
         {
             info!("refresh token to {:?}", token.secret());
@@ -431,9 +415,20 @@ impl axum_login::AuthnBackend for AuthBackend {
             user.password_hash.clone_from(token.secret());
             Some(user)
         } else {
-            info!("New user login, creating creator and user records.");
+            use sqlx::Acquire;
+            info!("New user login, creating creator and user records if allowed.");
+            let mut tx = conn.begin().await?;
+            let email = profile.email.as_ref().ok_or(AuthError::UserNotPermitted)?;
+            let user_role = sqlx::query!(
+                r#"SELECT initial_role FROM approved_users WHERE email=$1"#,
+                email
+            )
+            .fetch_one(tx.as_mut())
+            .await
+            .map_err(|_| AuthError::UserNotPermitted)?
+            .initial_role;
             let creator = Creator::insert(
-                &mut conn,
+                tx.as_mut(),
                 Creator {
                     creator_id: Uuid::new_v4(),
                     creator_username: profile
@@ -457,7 +452,7 @@ impl axum_login::AuthnBackend for AuthBackend {
             .await?;
             info!("Creator record created: {creator:?}.");
             let user = User::insert(
-                &mut conn,
+                tx.as_mut(),
                 &User {
                     id: 0, // will be ignored on insert since insert id is serial auto-increment
                     iss: "https://accounts.google.com".to_string(),
@@ -470,11 +465,23 @@ impl axum_login::AuthnBackend for AuthBackend {
                     preferred_username: profile.preferred_username.clone(),
                     email: profile.email.clone(),
                     picture: profile.picture.clone(),
-                    user_role: User::ROLE_REGULAR,
+                    user_role,
                 },
             )
             .await?;
             info!("User record created: {user:?}.");
+            sqlx::query!(
+                r#"UPDATE approved_users SET creator_id=$2 WHERE email=$1"#,
+                email,
+                creator.creator_id
+            )
+            .execute(tx.as_mut())
+            .await?;
+            info!(
+                "Updated approved users table with assigned creator ID {email}, {}",
+                creator.creator_id
+            );
+            tx.commit().await?;
             Some(user)
         };
         Ok(user)
