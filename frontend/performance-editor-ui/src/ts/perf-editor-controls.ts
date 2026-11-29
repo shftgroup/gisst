@@ -19,6 +19,24 @@ declare global {
   }
 }
 
+class PerformanceEditorControlsSeekStartEvent extends Event {
+  constructor() {
+    super("performance-editor-controls-seek-start", {
+      bubbles: true,
+      composed: true,
+    });
+  }
+}
+
+class PerformanceEditorControlsSeekEndEvent extends Event {
+  constructor() {
+    super("performance-editor-controls-seek-end", {
+      bubbles: true,
+      composed: true,
+    });
+  }
+}
+
 class PerformanceEditorControlsMarkInEvent extends Event {
   constructor() {
     super("performance-editor-controls-mark-in", {
@@ -65,6 +83,8 @@ class PerformanceEditorControlsMarkOutEvent extends Event {
 }
 
 export class PerformanceEditorControls extends PerformanceEditorElement {
+  private seek_start_button: HTMLButtonElement;
+  private seek_end_button: HTMLButtonElement;
   private in_button: HTMLButtonElement;
   private seek_back_button: HTMLButtonElement;
   private play_pause_button: HTMLButtonElement;
@@ -76,6 +96,10 @@ export class PerformanceEditorControls extends PerformanceEditorElement {
   constructor() {
     super(html);
 
+    this.seek_start_button = this.shadow.querySelector(
+      "#perf-editor-seek-start",
+    )!;
+    this.seek_end_button = this.shadow.querySelector("#perf-editor-seek-end")!;
     this.in_button = this.shadow.querySelector("#perf-editor-control-in")!;
     this.seek_back_button = this.shadow.querySelector(
       "#perf-editor-control-seek-back",
@@ -96,6 +120,14 @@ export class PerformanceEditorControls extends PerformanceEditorElement {
     set_button_icon(play_icon_raw, this.play_pause_button);
     set_button_icon(fast_forward_icon_raw, this.seek_forward_button);
     set_button_icon(in_out_icon_raw, this.out_button);
+
+    this.seek_start_button.addEventListener("click", () => {
+      this.dispatchEvent(new PerformanceEditorControlsSeekStartEvent());
+    });
+    this.seek_end_button.addEventListener("click", () => {
+      this.dispatchEvent(new PerformanceEditorControlsSeekEndEvent());
+      this.playing = false;
+    });
 
     this.in_button.addEventListener("click", () => {
       this.dispatchEvent(new PerformanceEditorControlsMarkInEvent());

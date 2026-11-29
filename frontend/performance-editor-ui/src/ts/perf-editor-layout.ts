@@ -80,6 +80,17 @@ export class PerformanceEditorLayout extends PerformanceEditorElement {
       console.log("Seek Forward!!!");
     });
 
+    this.addEventListener("performance-editor-controls-seek-start", () => {
+      console.log("seek start");
+      this.player.seek_to(0);
+    });
+
+    // help me
+    this.addEventListener("performance-editor-controls-seek-end", () => {
+      this.player.seek_to(1);
+      // this.timeline.playhead_pos = 1
+    });
+
     this.addEventListener("performance-editor-controls-play-pause", (ev) => {
       if (ev.playing) {
         void this.player.play();

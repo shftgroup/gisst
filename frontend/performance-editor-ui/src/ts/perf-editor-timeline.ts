@@ -42,17 +42,34 @@ export class PerformanceEditorTimeline extends PerformanceEditorElement {
   }
 
   connectedCallback() {
-    this.timeline.addEventListener("click", (e) => {
-      // get x pos of the click and move playhead
-      const rect = this.timeline.getBoundingClientRect();
-
-      this.playhead_pos =
-        (e.clientX - rect.left - this.timeline.clientLeft) /
-        this.timeline.clientWidth;
-      this.dispatchEvent(
-        new PerformanceEditorTimelineSeekEvent(this.playhead_pos),
-      );
+    // handle playhead dragging
+    let grabbing = false;
+    this.timeline.addEventListener("pointerdown", (e) => {
+      this.playhead.setPointerCapture(e.pointerId);
+      this.move_playhead(e);
+      grabbing = true;
     });
+
+    this.playhead.addEventListener("pointermove", (e) => {
+      if (!grabbing) return;
+      e.preventDefault();
+      this.move_playhead(e);
+    });
+
+    this.playhead.addEventListener("pointerup", (e) => {
+      this.playhead.releasePointerCapture(e.pointerId);
+      grabbing = false;
+    });
+  }
+
+  move_playhead(e: PointerEvent) {
+    const rect = this.timeline.getBoundingClientRect();
+    this.playhead_pos =
+      (e.clientX - rect.left - this.timeline.clientLeft) /
+      this.timeline.clientWidth;
+    this.dispatchEvent(
+      new PerformanceEditorTimelineSeekEvent(this.playhead_pos),
+    );
   }
 
   get playhead_pos(): number {
