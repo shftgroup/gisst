@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "UPDATE task\n               SET task_updated_on=current_timestamp,task_state='error',\n                   task_last_status=jsonb_set('{\"reason\":\"timeout\",\"status\":{}}'::jsonb, '{status}', task_status),\n                   task_status='{}'::jsonb\n               WHERE current_timestamp - task_updated_on > $1\n               RETURNING task_id, task_created_on, task_retry_count,\n                  task_type, task_claimant, task_claimed_on, task_updated_on,\n                  task_state as \"task_state:_\",\n                  task_status, task_last_status, task_input, task_output",
+  "query": "\nSELECT task_id, task_created_on, task_retry_count, task_type,\n       task_claimant, task_claimed_on, task_updated_on,\n       task_state as \"task_state:_\", task_status,\n       task_last_status, task_input, task_output\nFROM task\nWHERE task_type = $1\n      AND task_state != 'done'\n      AND (task_input #>> '{start,data,replay_id}')::uuid = $2",
   "describe": {
     "columns": [
       {
@@ -151,7 +151,8 @@
     ],
     "parameters": {
       "Left": [
-        "Interval"
+        "Text",
+        "Uuid"
       ]
     },
     "nullable": [
@@ -169,5 +170,5 @@
       false
     ]
   },
-  "hash": "e1c35328f1320166f4a61df887199ad973107ef9b04cfca00d027c6e751b0cc0"
+  "hash": "b04203c31ac5f2d5dc9c0141f69ca72aefaa3a60099a39e951eec00df90e4c9d"
 }

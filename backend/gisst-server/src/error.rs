@@ -11,6 +11,20 @@ use std::fmt::Debug;
 use tracing::error;
 use uuid::Uuid;
 
+#[derive(thiserror::Error, Debug)]
+pub enum TUSCreate {
+    #[error("Missing upload length header")]
+    MissingUploadLengthHeader,
+    #[error("Missing upload metadata header")]
+    MissingUploadMetadataHeader,
+    #[error("Missing upload metadata header value {0}")]
+    MissingUploadMetadataHeaderValue(String),
+    #[error("storage error")]
+    Storage(#[from] gisst::error::Storage),
+    #[error("database error")]
+    Sql(#[from] sqlx::Error),
+}
+
 #[allow(clippy::module_name_repetitions)]
 #[derive(thiserror::Error)]
 pub enum ServerError {
@@ -70,12 +84,18 @@ pub enum ServerError {
     V86Clone(#[from] gisst::error::V86Clone),
     #[error("TUS upload too big to store metadata in postgres int")]
     UploadTooBig(std::num::TryFromIntError),
+    #[error("TUS creation error: {0}")]
+    TUSCreate(#[from] TUSCreate),
     #[error("Role index exceeds 65535, we don't support that many objects")]
     RoleIndexTooBig(std::num::TryFromIntError),
     #[error("No task ready for work yet")]
     NoTaskReady,
     #[error("Could not create worker task")]
     CreateTask(#[from] crate::task::CreateTaskError),
+    #[error("Could not update task output")]
+    TaskOutput(#[from] crate::task::TaskOutputError),
+    #[error("Could not complete worker task")]
+    CompleteTask(#[from] crate::task::CompleteTaskError),
     #[allow(unused)]
     #[error("Route not yet implemented")]
     NotYetImplemented,
@@ -121,86 +141,135 @@ impl IntoResponse for ServerError {
         }
         let error_template = env.get_template("error.html").unwrap();
         let (status, message) = match self {
-            ServerError::Sql(_) => (StatusCode::INTERNAL_SERVER_ERROR, "database error"),
+            ServerError::Sql(_) => (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "database error".to_string(),
+            ),
             ServerError::SqlMigration(_) => (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                "database migration error",
+                "database migration error".to_string(),
             ),
-            ServerError::IO(_) => (StatusCode::INTERNAL_SERVER_ERROR, "IO error"),
-            ServerError::Storage(_) => (StatusCode::INTERNAL_SERVER_ERROR, "storage error"),
+            ServerError::IO(_) => (StatusCode::INTERNAL_SERVER_ERROR, "IO error".to_string()),
+            ServerError::Storage(_) => (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "storage error".to_string(),
+            ),
             ServerError::RecordManipulation(_) => (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                "record manipulation error",
+                "record manipulation error".to_string(),
             ),
-            ServerError::UploadTooBig(_) => {
-                (StatusCode::INTERNAL_SERVER_ERROR, "file upload error")
+            ServerError::UploadTooBig(_) => (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "file upload error".to_string(),
+            ),
+            ServerError::RoleIndexTooBig(_) => (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "object linking error".to_string(),
+            ),
+            ServerError::RecordLinking { .. } => (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "record creation error".to_string(),
+            ),
+            ServerError::RecordMissing { .. } => (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "record update error".to_string(),
+            ),
+            ServerError::PathPrefix(_) => (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "file creation error".to_string(),
+            ),
+            ServerError::Join(_) => (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "tokio task error".to_string(),
+            ),
+            ServerError::FileNotFound => (StatusCode::NOT_FOUND, "file not found".to_string()),
+            ServerError::NoTaskReady => (
+                StatusCode::NOT_FOUND,
+                "no task ready for work yet".to_string(),
+            ),
+            ServerError::Reqwest(_) => (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "oauth reqwest error".to_string(),
+            ),
+            ServerError::AuthUserSerdeLogin(_) | ServerError::AuthUserNotAuthenticated => {
+                (StatusCode::INTERNAL_SERVER_ERROR, "auth error".to_string())
             }
-            ServerError::RoleIndexTooBig(_) => {
-                (StatusCode::INTERNAL_SERVER_ERROR, "object linking error")
-            }
-            ServerError::RecordLinking { .. } => {
-                (StatusCode::INTERNAL_SERVER_ERROR, "record creation error")
-            }
-            ServerError::RecordMissing { .. } => {
-                (StatusCode::INTERNAL_SERVER_ERROR, "record update error")
-            }
-            ServerError::PathPrefix(_) => {
-                (StatusCode::INTERNAL_SERVER_ERROR, "file creation error")
-            }
-            ServerError::Join(_) => (StatusCode::INTERNAL_SERVER_ERROR, "tokio task error"),
-            ServerError::FileNotFound => (StatusCode::NOT_FOUND, "file not found"),
-            ServerError::NoTaskReady => (StatusCode::NOT_FOUND, "no task ready for work yet"),
-            ServerError::Reqwest(_) => (StatusCode::INTERNAL_SERVER_ERROR, "oauth reqwest error"),
-            ServerError::AuthUserSerdeLogin(_) => (StatusCode::INTERNAL_SERVER_ERROR, "auth error"),
-            ServerError::AuthUserNotAuthenticated => {
-                (StatusCode::INTERNAL_SERVER_ERROR, "auth error")
-            }
-            ServerError::MiniJinja(_) => (StatusCode::INTERNAL_SERVER_ERROR, "minijinja error"),
+            ServerError::MiniJinja(_) => (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "minijinja error".to_string(),
+            ),
             ServerError::MimeType => (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                "incompatible mimetype for request",
+                "incompatible mimetype for request".to_string(),
             ),
-            ServerError::Multipart(_) => {
-                (StatusCode::INTERNAL_SERVER_ERROR, "multipart request error")
-            }
+            ServerError::Multipart(_) => (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "multipart request error".to_string(),
+            ),
             ServerError::FSList(_) => (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                "filesystem listing error",
+                "filesystem listing error".to_string(),
             ),
-            ServerError::Subobject(_) => {
-                (StatusCode::INTERNAL_SERVER_ERROR, "subobject access error")
-            }
+            ServerError::Subobject(_) => (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "subobject access error".to_string(),
+            ),
             ServerError::PermissionDenied => (
                 StatusCode::FORBIDDEN,
-                "need sufficient permissions to make changes",
+                "need sufficient permissions to make changes".to_string(),
             ),
-            ServerError::StateRequired => (StatusCode::BAD_REQUEST, "need a state to make a clone"),
-            ServerError::V86Clone(_) => (StatusCode::INTERNAL_SERVER_ERROR, "v86 clone failed"),
+            ServerError::StateRequired => (
+                StatusCode::BAD_REQUEST,
+                "need a state to make a clone".to_string(),
+            ),
+            ServerError::V86Clone(_) => (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "v86 clone failed".to_string(),
+            ),
             ServerError::CreateTask(_) => (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                "could not create worker task",
+                "could not create worker task".to_string(),
             ),
-            ServerError::Unreachable => (StatusCode::INTERNAL_SERVER_ERROR, "uh oh error"),
-            ServerError::AuthSession(_) => {
-                (StatusCode::INTERNAL_SERVER_ERROR, "auth session error")
+            ServerError::TaskOutput(_) => (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "could not update output for worker task".to_string(),
+            ),
+            ServerError::CompleteTask(_) => (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "could not complete worker task".to_string(),
+            ),
+            ServerError::Unreachable => {
+                (StatusCode::INTERNAL_SERVER_ERROR, "uh oh error".to_string())
             }
-            ServerError::AuthBackend(_) => {
-                (StatusCode::INTERNAL_SERVER_ERROR, "auth backend error")
-            }
+            ServerError::AuthSession(_) => (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "auth session error".to_string(),
+            ),
+            ServerError::AuthBackend(_) => (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "auth backend error".to_string(),
+            ),
             ServerError::AuthBackendSystem(_) => (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                "auth backend internal system error",
+                "auth backend internal system error".to_string(),
             ),
-            ServerError::SearchIndex(_) => {
-                (StatusCode::INTERNAL_SERVER_ERROR, "search index error")
-            }
-            ServerError::Search(_) => (StatusCode::INTERNAL_SERVER_ERROR, "search error"),
-            ServerError::Insert(_) => {
-                (StatusCode::INTERNAL_SERVER_ERROR, "database or index error")
-            }
-            ServerError::NotYetImplemented => {
-                (StatusCode::INTERNAL_SERVER_ERROR, "not yet implemented")
-            }
+            ServerError::SearchIndex(_) => (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "search index error".to_string(),
+            ),
+            ServerError::Search(_) => (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "search error".to_string(),
+            ),
+            ServerError::Insert(_) => (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "database or index error".to_string(),
+            ),
+            ServerError::NotYetImplemented => (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "not yet implemented".to_string(),
+            ),
+            ServerError::TUSCreate(tus_err) => (StatusCode::BAD_REQUEST, tus_err.to_string()),
         };
 
         let base_url = crate::server::BASE_URL.get();

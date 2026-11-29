@@ -88,6 +88,7 @@ impl StorageHandler {
     #[must_use]
     pub fn get_temp_file_path(temp_path: &str, file_info: &FileInformation) -> PathBuf {
         let mut path = PathBuf::from(temp_path);
+        path.push(&file_info.dest_path);
         path.push(&file_info.dest_filename);
         path
     }
@@ -192,6 +193,7 @@ impl StorageHandler {
         file_info: &FileInformation,
     ) -> Result<(), Storage> {
         let temp_path = Self::get_temp_file_path(temp_path, file_info);
+        std::fs::create_dir_all(temp_path.parent().ok_or(Storage::FileNotFoundError)?)?;
         tokio::task::spawn_blocking(move || {
             OpenOptions::new()
                 .create(true)

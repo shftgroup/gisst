@@ -782,6 +782,32 @@ impl Replay {
         Ok(())
     }
 
+    pub async fn attach_video(
+        conn: &mut PgConnection,
+        replay_id: Uuid,
+        video_id: Uuid,
+        indexer: &impl crate::search::SearchIndexer,
+    ) -> Result<(), Insert> {
+        let replay = sqlx::query_as!(
+            Self,
+            r#"UPDATE replay
+               SET video_id=$2
+               WHERE replay_id=$1 AND video_id IS NULL
+               RETURNING *"#,
+            replay_id,
+            video_id
+        )
+        .fetch_one(conn.as_mut())
+        .await
+        .map_err(|e| RecordSQL {
+            table: Table::Replay,
+            action: Action::Update,
+            source: e,
+        })?;
+        indexer.upsert_replay(conn, &replay).await?;
+        Ok(())
+    }
+
     pub async fn insert(
         conn: &mut PgConnection,
         model: Self,

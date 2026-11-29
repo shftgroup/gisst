@@ -60,7 +60,14 @@ pub async fn head(
         "userid",
         auth.user().await.as_ref().map(|u| u.creator_id.to_string()),
     );
-    let tus_resumable: Option<String> = parse_header(&headers, "Tus-Resumable");
+    head_authenticated(&app_state, &headers, id).await
+}
+pub(crate) async fn head_authenticated(
+    app_state: &ServerState,
+    headers: &HeaderMap,
+    id: Uuid,
+) -> Result<Response, ServerError> {
+    let tus_resumable: Option<String> = parse_header(headers, "Tus-Resumable");
     if tus_resumable.is_none() || tus_resumable.unwrap() != "1.0.0" {
         return Ok(([("Tus-Version", "1.0.0")], StatusCode::PRECONDITION_FAILED).into_response());
     }
@@ -100,7 +107,6 @@ fn is_octet_stream(val: &str) -> bool {
     val == "application/offset+octet-stream"
 }
 
-#[allow(clippy::too_many_lines)]
 #[tracing::instrument(skip(app_state, body, auth), fields(userid))]
 pub async fn patch(
     app_state: Extension<ServerState>,
@@ -118,11 +124,20 @@ pub async fn patch(
         .await
         .ok_or(ServerError::AuthUserNotAuthenticated)?
         .creator_id;
-
-    if !check_header(&headers, "Content-Type", is_octet_stream) {
+    patch_authenticated(&app_state, &headers, id, body, Some(creator_id)).await
+}
+#[expect(clippy::too_many_lines)]
+pub(crate) async fn patch_authenticated(
+    app_state: &ServerState,
+    headers: &HeaderMap,
+    id: Uuid,
+    body: Bytes,
+    creator_id: Option<Uuid>,
+) -> Result<axum::response::Response, ServerError> {
+    if !check_header(headers, "Content-Type", is_octet_stream) {
         return Ok((StatusCode::UNSUPPORTED_MEDIA_TYPE, "Unknown content-type.").into_response());
     }
-    let Some(offset): Option<usize> = parse_header(&headers, "Upload-Offset") else {
+    let Some(offset): Option<usize> = parse_header(headers, "Upload-Offset") else {
         return Ok((StatusCode::UNSUPPORTED_MEDIA_TYPE, "No offset provided.").into_response());
     };
 
@@ -255,7 +270,7 @@ pub async fn patch(
                 file_size: i64::try_from(pu_length).map_err(ServerError::UploadTooBig)?,
                 file_compressed_size: gz_length,
                 created_on: chrono::Utc::now(),
-                creator_id: Some(creator_id),
+                creator_id,
             },
         )
         .await?;
@@ -282,34 +297,41 @@ pub async fn creation(
         "userid",
         auth.user().await.as_ref().map(|u| u.creator_id.to_string()),
     );
+    let uuid = creation_authenticated(&app_state, &headers)
+        .await
+        .map_err(ServerError::from)?;
+    // This unwrap is fine since the url is initialized on server start
+    let base_url = crate::server::BASE_URL.get().unwrap();
+    // Construct header response with id for resource/:id url
+    Ok(creation_response(&format!("{base_url}/resources"), uuid))
+}
+pub(crate) async fn creation_authenticated(
+    app_state: &ServerState,
+    headers: &HeaderMap,
+) -> Result<Uuid, crate::error::TUSCreate> {
     // Get file length header information
     // We are not allowing deferred length at this time
-    let length: Option<usize> = parse_header(&headers, "Upload-Length");
+    let length: Option<usize> = parse_header(headers, "Upload-Length");
 
     if length.is_none() {
-        return Ok((StatusCode::BAD_REQUEST, "Upload-Length header is required.").into_response());
+        return Err(crate::error::TUSCreate::MissingUploadLengthHeader);
     }
 
-    let metadata = get_metadata(&headers);
+    let metadata = get_metadata(headers);
+
     let mut conn = app_state.pool.acquire().await?;
 
     // Upload-Metadata must supply a filename for the upload
     if metadata.is_none() {
-        return Ok((
-            StatusCode::BAD_REQUEST,
-            "Upload-Metadata header is required.",
-        )
-            .into_response());
+        return Err(crate::error::TUSCreate::MissingUploadMetadataHeader);
     }
 
     let metadata = metadata.unwrap();
     for key in ["filename", "hash"] {
         if !metadata.contains_key(key) {
-            return Ok((
-                StatusCode::BAD_REQUEST,
-                format!("Upload-Metadata header must contain a value for '{key}' key."),
-            )
-                .into_response());
+            return Err(crate::error::TUSCreate::MissingUploadMetadataHeaderValue(
+                key.to_string(),
+            ));
         }
     }
 
@@ -352,15 +374,15 @@ pub async fn creation(
             offset: 0,
         },
     );
-    // This unwrap is fine since the url is initialized on server start
-    let base_url = crate::server::BASE_URL.get().unwrap();
-    // Construct header response with id for resource/:id url
-    Ok((
+    Ok(new_uuid)
+}
+pub fn creation_response(path: &str, file: Uuid) -> Response {
+    (
         [
             ("Tus-Resumable", "1.0.0"),
-            ("Location", &format!("{base_url}/resources/{new_uuid}")),
+            ("Location", &format!("{path}/{file}")),
         ],
         StatusCode::CREATED,
     )
-        .into_response())
+        .into_response()
 }

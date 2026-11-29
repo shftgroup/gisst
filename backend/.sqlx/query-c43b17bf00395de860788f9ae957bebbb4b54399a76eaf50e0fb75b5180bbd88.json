@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\nSELECT task_id, task_created_on, task_retry_count, task_type,\n       task_claimant, task_claimed_on, task_updated_on,\n       task_state as \"task_state:_\", task_status,\n       task_last_status, task_input, task_output\nFROM task\nWHERE task_type = 'retroarch_replay_video'\n      AND task_state != 'done'\n      AND (task_input #>> '{start,data,replay_id}')::uuid = $1",
+  "query": "UPDATE task\n               SET task_updated_on=current_timestamp,task_state='error',\n                   task_last_status=task_status,\n                   task_status=jsonb_set('{\"reason\":\"timeout\",\"status\":{}}'::jsonb, '{status}', task_status)\n               WHERE current_timestamp - task_updated_on > $1\n               RETURNING task_id, task_created_on, task_retry_count,\n                  task_type, task_claimant, task_claimed_on, task_updated_on,\n                  task_state as \"task_state:_\",\n                  task_status, task_last_status, task_input, task_output",
   "describe": {
     "columns": [
       {
@@ -151,7 +151,7 @@
     ],
     "parameters": {
       "Left": [
-        "Uuid"
+        "Interval"
       ]
     },
     "nullable": [
@@ -169,5 +169,5 @@
       false
     ]
   },
-  "hash": "1f027b5937e198ac008981460dcff19cb6dc0a535c97c6cd4bf938ee935ed174"
+  "hash": "c43b17bf00395de860788f9ae957bebbb4b54399a76eaf50e0fb75b5180bbd88"
 }

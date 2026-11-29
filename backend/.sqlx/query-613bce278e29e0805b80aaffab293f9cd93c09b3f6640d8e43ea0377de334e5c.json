@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE task SET task_updated_on=current_timestamp, task_output=$2 WHERE task_id=$1 RETURNING task_updated_on",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "task_updated_on",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "task",
+            "name": "task_updated_on"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Jsonb"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "613bce278e29e0805b80aaffab293f9cd93c09b3f6640d8e43ea0377de334e5c"
+}
