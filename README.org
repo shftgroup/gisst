@@ -89,4 +89,12 @@ cargo run --bin gisst-server --features dummy_auth
 
 The =dummy_auth= feature is necessary since we don't want to hit google auth in our local testing server.
 
+To generate videos of performances on the dev container, run =ra-video-worker= in a separate terminal after starting the gisst server:
+
+#+BEGIN_SRC sh
+cd backend
+cargo build --bin ra-video-genvideo
+cargo run --bin ra-video-worker -- --allow-invalid-certs
+#+END_SRC
+
 Load up https://localhost:3000 and you should be good to go---note that because of the self-signed certificate, you may need to use the address bar's security widget to add an exception for =localhost:3000= in order for things to work properly.
