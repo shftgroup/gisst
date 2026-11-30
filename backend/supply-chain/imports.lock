@@ -44,8 +44,8 @@ user-login = "epage"
 user-name = "Ed Page"
 
 [[publisher.anyhow]]
-version = "1.0.104"
-when = "2026-07-18"
+version = "1.0.105"
+when = "2026-11-23"
 user-id = 3618
 user-login = "dtolnay"
 user-name = "David Tolnay"
@@ -119,15 +119,15 @@ user-login = "Lokathor"
 user-name = "Lokathor"
 
 [[publisher.bytes]]
-version = "1.12.1"
-when = "2026-07-08"
+version = "1.12.2"
+when = "2026-11-17"
 user-id = 6741
 user-login = "Darksonn"
 user-name = "Alice Ryhl"
 
 [[publisher.cc]]
-version = "1.11.1"
-when = "2026-11-06"
+version = "1.12.0"
+when = "2026-11-27"
 trusted-publisher = "github:rust-lang/cc-rs"
 
 [[publisher.cexpr]]
@@ -156,8 +156,8 @@ user-login = "djc"
 user-name = "Dirkjan Ochtman"
 
 [[publisher.clap]]
-version = "4.6.7"
-when = "2026-09-14"
+version = "4.6.10"
+when = "2026-11-24"
 user-id = 6743
 user-login = "epage"
 user-name = "Ed Page"
@@ -170,22 +170,22 @@ user-login = "epage"
 user-name = "Ed Page"
 
 [[publisher.clap_builder]]
-version = "4.6.7"
-when = "2026-09-14"
+version = "4.6.10"
+when = "2026-11-24"
 user-id = 6743
 user-login = "epage"
 user-name = "Ed Page"
 
 [[publisher.clap_derive]]
-version = "4.6.7"
-when = "2026-09-14"
+version = "4.6.9"
+when = "2026-11-20"
 user-id = 6743
 user-login = "epage"
 user-name = "Ed Page"
 
 [[publisher.clap_lex]]
-version = "1.1.1"
-when = "2026-09-14"
+version = "1.1.2"
+when = "2026-11-16"
 user-id = 6743
 user-login = "epage"
 user-name = "Ed Page"
@@ -283,15 +283,15 @@ user-login = "hsivonen"
 user-name = "Henri Sivonen"
 
 [[publisher.env_filter]]
-version = "2.0.0"
-when = "2026-06-25"
+version = "2.1.0"
+when = "2026-11-20"
 user-id = 6743
 user-login = "epage"
 user-name = "Ed Page"
 
 [[publisher.env_logger]]
-version = "0.11.11"
-when = "2026-06-25"
+version = "0.11.12"
+when = "2026-11-20"
 user-id = 6743
 user-login = "epage"
 user-name = "Ed Page"
@@ -318,8 +318,8 @@ user-login = "zeenix"
 user-name = "Zeeshan Ali Khan"
 
 [[publisher.find-msvc-tools]]
-version = "0.1.15"
-when = "2026-10-19"
+version = "0.1.16"
+when = "2026-11-27"
 trusted-publisher = "github:rust-lang/cc-rs"
 
 [[publisher.flume]]
@@ -418,8 +418,8 @@ user-id = 55123
 user-login = "rust-lang-owner"
 
 [[publisher.h2]]
-version = "0.4.20"
-when = "2026-10-06"
+version = "0.4.21"
+when = "2026-11-24"
 user-id = 359
 user-login = "seanmonstar"
 user-name = "Sean McArthur"
@@ -433,12 +433,6 @@ user-login = "rust-lang-owner"
 [[publisher.hashbrown]]
 version = "0.16.1"
 when = "2025-11-20"
-user-id = 55123
-user-login = "rust-lang-owner"
-
-[[publisher.hashbrown]]
-version = "0.17.1"
-when = "2026-05-09"
 user-id = 55123
 user-login = "rust-lang-owner"
 
@@ -493,8 +487,8 @@ when = "2026-09-08"
 trusted-publisher = "github:RustCrypto/hybrid-array"
 
 [[publisher.hyper]]
-version = "1.12.0"
-when = "2026-10-06"
+version = "1.13.0"
+when = "2026-11-23"
 user-id = 359
 user-login = "seanmonstar"
 user-name = "Sean McArthur"
@@ -577,8 +571,8 @@ user-login = "epage"
 user-name = "Ed Page"
 
 [[publisher.itertools]]
-version = "0.14.0"
-when = "2024-12-31"
+version = "0.15.0"
+when = "2026-06-16"
 user-id = 1442
 user-login = "jswrenn"
 user-name = "Jack Wrenn"
@@ -655,8 +649,8 @@ user-login = "mitsuhiko"
 user-name = "Armin Ronacher"
 
 [[publisher.mio]]
-version = "1.2.4"
-when = "2026-10-03"
+version = "1.2.5"
+when = "2026-11-13"
 user-id = 6025
 user-login = "Thomasdezeeuw"
 user-name = "Thomas de Zeeuw"
@@ -725,18 +719,18 @@ user-login = "ABorgna"
 user-name = "Agustín Borgna"
 
 [[publisher.pin-project]]
-version = "1.1.13"
-when = "2026-05-13"
+version = "1.2.0"
+when = "2026-11-19"
 trusted-publisher = "github:taiki-e/pin-project"
 
 [[publisher.pin-project-internal]]
-version = "1.1.13"
-when = "2026-05-13"
+version = "1.2.0"
+when = "2026-11-19"
 trusted-publisher = "github:taiki-e/pin-project"
 
 [[publisher.pin-project-lite]]
-version = "0.2.17"
-when = "2026-02-27"
+version = "0.2.18"
+when = "2026-11-19"
 trusted-publisher = "github:taiki-e/pin-project-lite"
 
 [[publisher.portable-atomic]]
@@ -797,8 +791,8 @@ when = "2026-07-11"
 trusted-publisher = "github:rust-random/rand"
 
 [[publisher.rand]]
-version = "0.10.3"
-when = "2026-09-20"
+version = "0.10.4"
+when = "2026-11-15"
 trusted-publisher = "github:rust-random/rand"
 
 [[publisher.rand_core]]
@@ -807,22 +801,22 @@ when = "2026-04-13"
 trusted-publisher = "github:rust-random/rand_core"
 
 [[publisher.regex]]
-version = "1.13.1"
-when = "2026-07-15"
+version = "1.13.2"
+when = "2026-11-18"
 user-id = 189
 user-login = "BurntSushi"
 user-name = "Andrew Gallant"
 
 [[publisher.regex-automata]]
-version = "0.4.18"
-when = "2026-08-04"
+version = "0.4.19"
+when = "2026-11-18"
 user-id = 189
 user-login = "BurntSushi"
 user-name = "Andrew Gallant"
 
 [[publisher.regex-syntax]]
-version = "0.8.11"
-when = "2026-06-09"
+version = "0.8.12"
+when = "2026-11-18"
 user-id = 189
 user-login = "BurntSushi"
 user-name = "Andrew Gallant"
@@ -863,8 +857,8 @@ user-login = "djc"
 user-name = "Dirkjan Ochtman"
 
 [[publisher.rustls-webpki]]
-version = "0.103.15"
-when = "2026-08-21"
+version = "0.103.17"
+when = "2026-11-12"
 user-id = 209038
 user-login = "cpu"
 user-name = "Daniel McCarney"
@@ -940,13 +934,13 @@ user-login = "epage"
 user-name = "Ed Page"
 
 [[publisher.serde_with]]
-version = "3.24.0"
-when = "2026-09-26"
+version = "3.25.0"
+when = "2026-11-19"
 trusted-publisher = "github:jonasbb/serde_with"
 
 [[publisher.serde_with_macros]]
-version = "3.24.0"
-when = "2026-09-26"
+version = "3.25.0"
+when = "2026-11-19"
 trusted-publisher = "github:jonasbb/serde_with"
 
 [[publisher.sha1]]
@@ -955,8 +949,8 @@ when = "2026-03-27"
 trusted-publisher = "github:RustCrypto/hashes"
 
 [[publisher.sha2]]
-version = "0.11.1"
-when = "2026-10-12"
+version = "0.11.3"
+when = "2026-11-30"
 trusted-publisher = "github:RustCrypto/hashes"
 
 [[publisher.slab]]
@@ -1075,8 +1069,8 @@ user-login = "Darksonn"
 user-name = "Alice Ryhl"
 
 [[publisher.toml]]
-version = "1.2.1+spec-1.1.0"
-when = "2026-11-06"
+version = "1.2.3+spec-1.1.0"
+when = "2026-11-25"
 user-id = 6743
 user-login = "epage"
 user-name = "Ed Page"
@@ -1089,8 +1083,8 @@ user-login = "epage"
 user-name = "Ed Page"
 
 [[publisher.toml_parser]]
-version = "1.1.5+spec-1.1.0"
-when = "2026-10-09"
+version = "1.1.7+spec-1.1.0"
+when = "2026-11-25"
 user-id = 6743
 user-login = "epage"
 user-name = "Ed Page"
@@ -1187,8 +1181,8 @@ user-login = "Manishearth"
 user-name = "Manish Goregaokar"
 
 [[publisher.url]]
-version = "2.5.8"
-when = "2026-01-05"
+version = "2.5.9"
+when = "2026-11-20"
 user-id = 1139
 user-login = "Manishearth"
 user-name = "Manish Goregaokar"
@@ -1208,8 +1202,8 @@ user-login = "hsivonen"
 user-name = "Henri Sivonen"
 
 [[publisher.walkdir]]
-version = "2.5.0"
-when = "2024-03-01"
+version = "2.5.1"
+when = "2026-11-21"
 user-id = 189
 user-login = "BurntSushi"
 user-name = "Andrew Gallant"
@@ -1266,15 +1260,15 @@ when = "2026-10-30"
 trusted-publisher = "github:wasm-bindgen/wasm-bindgen"
 
 [[publisher.webpki-root-certs]]
-version = "1.0.11"
-when = "2026-10-23"
+version = "1.0.12"
+when = "2026-11-10"
 user-id = 2751
 user-login = "ctz"
 user-name = "Joe Birr-Pixton"
 
 [[publisher.webpki-roots]]
-version = "1.0.11"
-when = "2026-10-23"
+version = "1.0.12"
+when = "2026-11-10"
 user-id = 2751
 user-login = "ctz"
 user-name = "Joe Birr-Pixton"
@@ -1453,8 +1447,8 @@ user-login = "sffc"
 user-name = "Shane F. Carr"
 
 [[publisher.zeroize]]
-version = "1.9.1"
-when = "2026-10-06"
+version = "1.9.2"
+when = "2026-11-17"
 trusted-publisher = "github:RustCrypto/utils"
 
 [[publisher.zeroize_derive]]
@@ -1519,37 +1513,17 @@ start = "2025-08-13"
 end = "2027-01-08"
 notes = "The Bytecode Alliance is the author of this crate"
 
-[[audits.bytecode-alliance.audits.allocator-api2]]
-who = "Chris Fallin <chris@cfallin.org>"
-criteria = "safe-to-deploy"
-delta = "0.2.18 -> 0.2.20"
-notes = """
-The changes appear to be reasonable updates from Rust's stdlib imported into
-`allocator-api2`'s copy of this code.
-"""
-
 [[audits.bytecode-alliance.audits.atomic-waker]]
 who = "Alex Crichton <alex@alexcrichton.com>"
 criteria = "safe-to-deploy"
 version = "1.1.2"
 notes = "Contains `unsafe` code but it's well-documented and scoped to what it's intended to be doing. Otherwise a well-focused and straightforward crate."
 
-[[audits.bytecode-alliance.audits.errno]]
-who = "Dan Gohman <dev@sunfishcode.online>"
+[[audits.bytecode-alliance.audits.bumpalo]]
+who = "Nick Fitzgerald <fitzgen@gmail.com>"
 criteria = "safe-to-deploy"
-version = "0.3.0"
-notes = "This crate uses libc and windows-sys APIs to get and set the raw OS error value."
-
-[[audits.bytecode-alliance.audits.errno]]
-who = "Dan Gohman <dev@sunfishcode.online>"
-criteria = "safe-to-deploy"
-delta = "0.3.0 -> 0.3.1"
-notes = "Just a dependency version bump and a bug fix for redox"
-
-[[audits.bytecode-alliance.audits.errno]]
-who = "Dan Gohman <dev@sunfishcode.online>"
-criteria = "safe-to-deploy"
-delta = "0.3.9 -> 0.3.10"
+delta = "3.20.3 -> 3.20.4"
+notes = "I am the author of this crate"
 
 [[audits.bytecode-alliance.audits.heck]]
 who = "Alex Crichton <alex@alexcrichton.com>"
@@ -1641,12 +1615,6 @@ who = "Pat Hickey <p.hickey@f5.com>"
 criteria = "safe-to-deploy"
 delta = "0.23.45 -> 0.23.46"
 
-[[audits.bytecode-alliance.audits.rustls-webpki]]
-who = "Alex Crichton <alex@alexcrichton.com>"
-criteria = "safe-to-deploy"
-delta = "0.103.15 -> 0.103.16"
-notes = "Updated with new certificates"
-
 [[audits.bytecode-alliance.audits.semver]]
 who = "Pat Hickey <phickey@fastly.com>"
 criteria = "safe-to-deploy"
@@ -1697,35 +1665,6 @@ who = "Pat Hickey <phickey@fastly.com>"
 criteria = "safe-to-deploy"
 version = "0.2.15"
 notes = "no build.rs, no macros, no unsafe. It reads the filesystem and makes copies of DLLs into OUT_DIR."
-
-[[audits.bytecode-alliance.audits.zstd]]
-who = "Alex Crichton <alex@alexcrichton.com>"
-criteria = "safe-to-deploy"
-delta = "0.11.1+zstd.1.5.2 -> 0.13.0"
-notes = """
-No major updates to the crate here. Small updates to `unsafe` code which are
-refactorings of what was there prior.
-"""
-
-[[audits.bytecode-alliance.audits.zstd]]
-who = "Pat Hickey <p.hickey@f5.com>"
-criteria = "safe-to-deploy"
-delta = "0.13.0 -> 0.14.3"
-
-[[audits.bytecode-alliance.audits.zstd-safe]]
-who = "Alex Crichton <alex@alexcrichton.com>"
-criteria = "safe-to-deploy"
-delta = "5.0.1+zstd.1.5.2 -> 7.0.0"
-notes = """
-Lots of new comments around methods and refactorings for updates in zstd itself.
-Does contain new unsafe code, notably an implementation of an internal trait for
-the standard library `io::Cursor` type.
-"""
-
-[[audits.bytecode-alliance.audits.zstd-safe]]
-who = "Pat Hickey <p.hickey@f5.com>"
-criteria = "safe-to-deploy"
-delta = "7.0.0 -> 8.2.0"
 
 [[audits.embark-studios.audits.cfg_aliases]]
 who = "Johan Andersson <opensource@embark-studios.com>"
@@ -2132,18 +2071,6 @@ criteria = "safe-to-deploy"
 delta = "2.0.0 -> 2.0.1"
 aggregated-from = "https://raw.githubusercontent.com/mozilla-firefox/firefox/main/supply-chain/audits.toml"
 
-[[audits.mozilla.audits.allocator-api2]]
-who = "Nicolas Silva <nical@fastmail.com>"
-criteria = "safe-to-deploy"
-version = "0.2.18"
-aggregated-from = "https://raw.githubusercontent.com/mozilla-firefox/firefox/main/supply-chain/audits.toml"
-
-[[audits.mozilla.audits.allocator-api2]]
-who = "Mike Hommey <mh+mozilla@glandium.org>"
-criteria = "safe-to-deploy"
-delta = "0.2.20 -> 0.2.21"
-aggregated-from = "https://raw.githubusercontent.com/mozilla-firefox/firefox/main/supply-chain/audits.toml"
-
 [[audits.mozilla.audits.cfg_aliases]]
 who = "Alex Franchuk <afranchuk@mozilla.com>"
 criteria = "safe-to-deploy"
@@ -2176,12 +2103,6 @@ criteria = "safe-to-deploy"
 version = "1.0.0"
 aggregated-from = "https://raw.githubusercontent.com/mozilla-firefox/firefox/main/supply-chain/audits.toml"
 
-[[audits.mozilla.audits.errno]]
-who = "Mike Hommey <mh+mozilla@glandium.org>"
-criteria = "safe-to-deploy"
-delta = "0.3.1 -> 0.3.3"
-aggregated-from = "https://raw.githubusercontent.com/mozilla-firefox/firefox/main/supply-chain/audits.toml"
-
 [[audits.mozilla.audits.fnv]]
 who = "Bobby Holley <bobbyholley@gmail.com>"
 criteria = "safe-to-deploy"
@@ -2193,24 +2114,6 @@ aggregated-from = "https://raw.githubusercontent.com/mozilla-firefox/firefox/mai
 who = "Erich Gubler <erichdongubler@gmail.com>"
 criteria = "safe-to-deploy"
 delta = "0.1.5 -> 0.2.0"
-aggregated-from = "https://raw.githubusercontent.com/mozilla-firefox/firefox/main/supply-chain/audits.toml"
-
-[[audits.mozilla.audits.form_urlencoded]]
-who = "Valentin Gosu <valentin.gosu@gmail.com>"
-criteria = "safe-to-deploy"
-version = "1.2.0"
-aggregated-from = "https://raw.githubusercontent.com/mozilla-firefox/firefox/main/supply-chain/audits.toml"
-
-[[audits.mozilla.audits.form_urlencoded]]
-who = "Valentin Gosu <valentin.gosu@gmail.com>"
-criteria = "safe-to-deploy"
-delta = "1.2.0 -> 1.2.1"
-aggregated-from = "https://raw.githubusercontent.com/mozilla-firefox/firefox/main/supply-chain/audits.toml"
-
-[[audits.mozilla.audits.form_urlencoded]]
-who = "edgul <ed.guloien@gmail.com>"
-criteria = "safe-to-deploy"
-delta = "1.2.1 -> 1.2.2"
 aggregated-from = "https://raw.githubusercontent.com/mozilla-firefox/firefox/main/supply-chain/audits.toml"
 
 [[audits.mozilla.audits.hex]]
@@ -2686,37 +2589,6 @@ notes = """
 Does what it says on the tin. No `unsafe`, and the only IO is `std::fs::canonicalize`.
 Path and string handling looks plausibly correct.
 """
-aggregated-from = "https://raw.githubusercontent.com/zcash/librustzcash/main/supply-chain/audits.toml"
-
-[[audits.zcash.audits.errno]]
-who = "Jack Grigg <jack@electriccoin.co>"
-criteria = "safe-to-deploy"
-delta = "0.3.3 -> 0.3.8"
-aggregated-from = "https://raw.githubusercontent.com/zcash/zcash/master/qa/supply-chain/audits.toml"
-
-[[audits.zcash.audits.errno]]
-who = "Daira-Emma Hopwood <daira@jacaranda.org>"
-criteria = "safe-to-deploy"
-delta = "0.3.8 -> 0.3.9"
-aggregated-from = "https://raw.githubusercontent.com/zcash/librustzcash/main/supply-chain/audits.toml"
-
-[[audits.zcash.audits.errno]]
-who = "Jack Grigg <jack@electriccoin.co>"
-criteria = "safe-to-deploy"
-delta = "0.3.10 -> 0.3.11"
-notes = "The `__errno` location for vxworks and cygwin looks correct from a quick search."
-aggregated-from = "https://raw.githubusercontent.com/zcash/wallet/main/supply-chain/audits.toml"
-
-[[audits.zcash.audits.errno]]
-who = "Jack Grigg <jack@electriccoin.co>"
-criteria = "safe-to-deploy"
-delta = "0.3.11 -> 0.3.13"
-aggregated-from = "https://raw.githubusercontent.com/zcash/zcash/master/qa/supply-chain/audits.toml"
-
-[[audits.zcash.audits.errno]]
-who = "Jack Grigg <jack@electriccoin.co>"
-criteria = "safe-to-deploy"
-delta = "0.3.13 -> 0.3.14"
 aggregated-from = "https://raw.githubusercontent.com/zcash/librustzcash/main/supply-chain/audits.toml"
 
 [[audits.zcash.audits.generic-array]]
