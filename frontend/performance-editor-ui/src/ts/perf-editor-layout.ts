@@ -88,16 +88,16 @@ export class PerformanceEditorLayout extends PerformanceEditorElement {
     // help me
     this.addEventListener("performance-editor-controls-seek-end", () => {
       this.player.seek_to(1);
-      // this.timeline.playhead_pos = 1
     });
 
-    this.addEventListener("performance-editor-controls-play-pause", (ev) => {
-      if (ev.playing) {
+    this.addEventListener("performance-editor-controls-play-pause", () => {
+      if (!this.player.playing) {
         void this.player.play();
+        this.controls.update_play_btn(true);
       } else {
         this.player.pause();
+        this.controls.update_play_btn(false);
       }
-      console.log(ev.playing ? "Playing!!!" : "Paused!!!");
     });
 
     this.addEventListener("performance-editor-player-time-update", (ev) => {
@@ -106,9 +106,15 @@ export class PerformanceEditorLayout extends PerformanceEditorElement {
       this.timeline.playhead_pos = ev.progress;
     });
 
+    this.addEventListener("performance-editor-player-ended", () => {
+      console.log("ended");
+      console.log(this.player.playing);
+      this.controls.update_play_btn(this.player.playing);
+    });
+
     // Timeline
     this.addEventListener("performance-editor-timeline-seek", (e) => {
-      console.log("clicked at: ", e.playhead_pos);
+      // console.log("clicked at: ", e.playhead_pos);
       this.player.seek_to(e.playhead_pos);
     });
 

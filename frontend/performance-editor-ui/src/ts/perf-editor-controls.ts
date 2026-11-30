@@ -56,7 +56,7 @@ class PerformanceEditorControlsSeekBackEvent extends Event {
 }
 
 class PerformanceEditorControlsPlayPauseEvent extends Event {
-  constructor(public readonly playing: boolean) {
+  constructor() {
     super("performance-editor-controls-play-pause", {
       bubbles: true,
       composed: true,
@@ -91,7 +91,6 @@ export class PerformanceEditorControls extends PerformanceEditorElement {
   private seek_forward_button: HTMLButtonElement;
   private out_button: HTMLButtonElement;
   private timestamp: HTMLElement;
-  private playing_value = false;
 
   constructor() {
     super(html);
@@ -126,7 +125,6 @@ export class PerformanceEditorControls extends PerformanceEditorElement {
     });
     this.seek_end_button.addEventListener("click", () => {
       this.dispatchEvent(new PerformanceEditorControlsSeekEndEvent());
-      this.playing = false;
     });
 
     this.in_button.addEventListener("click", () => {
@@ -136,9 +134,8 @@ export class PerformanceEditorControls extends PerformanceEditorElement {
       this.dispatchEvent(new PerformanceEditorControlsSeekBackEvent());
     });
 
-    this.playing = this.playing_value;
     this.play_pause_button.addEventListener("click", () => {
-      this.playing = !this.playing;
+      this.dispatchEvent(new PerformanceEditorControlsPlayPauseEvent());
     });
 
     this.seek_forward_button.addEventListener("click", () => {
@@ -149,24 +146,16 @@ export class PerformanceEditorControls extends PerformanceEditorElement {
     });
   }
 
-  get playing() {
-    return this.playing_value;
-  }
-
-  set playing(value: boolean) {
-    if (!value) {
+  update_play_btn(playing: boolean) {
+    if (!playing) {
       set_button_icon(play_icon_raw, this.play_pause_button);
     } else {
       set_button_icon(pause_icon_raw, this.play_pause_button);
     }
-
-    const old_value = this.playing_value;
-    this.playing_value = value;
-    this.play_pause_button.setAttribute("aria-label", value ? "Pause" : "Play");
-
-    if (value !== old_value) {
-      this.dispatchEvent(new PerformanceEditorControlsPlayPauseEvent(value));
-    }
+    this.play_pause_button.setAttribute(
+      "aria-label",
+      playing ? "Pause" : "Play",
+    );
   }
 
   update_timestamp(currentTime: number) {

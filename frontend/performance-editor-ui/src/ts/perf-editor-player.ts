@@ -24,10 +24,20 @@ class PerformanceEditorPlayerTimeUpdateEvent extends Event {
   }
 }
 
+class PerformanceEditorPlayerEndedEvent extends Event {
+  constructor() {
+    super("performance-editor-player-ended", {
+      bubbles: true,
+      composed: true,
+    });
+  }
+}
+
 export class PerformanceEditorPlayer extends PerformanceEditorElement {
   private video: HTMLVideoElement;
   private canvas: HTMLCanvasElement;
   private seek_distance = 15;
+  private is_playing = false;
 
   constructor() {
     super(html);
@@ -89,20 +99,28 @@ export class PerformanceEditorPlayer extends PerformanceEditorElement {
       this.video.requestVideoFrameCallback(update_canvas);
     };
     this.video.requestVideoFrameCallback(update_canvas);
+
+    this.video.addEventListener("ended", () => {
+      this.is_playing = false;
+      this.dispatchEvent(new PerformanceEditorPlayerEndedEvent());
+    });
   }
 
   async play() {
     await this.video.play();
+    this.is_playing = true;
   }
 
   pause() {
     this.video.pause();
+    this.is_playing = false;
   }
 
   seek_end() {
     this.video.currentTime = this.video.duration - 0.001;
     // We need this so it actually reaches the end
     this.video.play();
+    this.is_playing = false;
   }
 
   seek_to(playhead_pos: number) {
@@ -118,5 +136,9 @@ export class PerformanceEditorPlayer extends PerformanceEditorElement {
 
   seek_back() {
     this.video.currentTime -= this.seek_distance;
+  }
+
+  get playing() {
+    return this.is_playing;
   }
 }
