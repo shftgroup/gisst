@@ -16,7 +16,7 @@ use gisst::models::{CoreFileRole, ObjectRole};
 use serde::Deserialize;
 use serde_json::json;
 use server_types::embed::PlayerStartTemplateInfo;
-use std::path::{Path, PathBuf};
+use std::path::{self, Path, PathBuf};
 use uuid::Uuid;
 
 const CHECK_INTERVAL: u64 = 10;
@@ -311,11 +311,11 @@ async fn spawn_video_task(
                 .to_str()
                 .ok_or(anyhow!("Could not get output path as unicode"))?,
             // TODO: more sophisticated handling of system files, bios, etc? retro-rs defaults to finding them next to core
-            system_cache_dir
+            path::absolute(system_cache_dir)?
                 .join(core_file)
                 .to_str()
                 .ok_or(anyhow!("Could not get core path as unicode"))?,
-            content_cache_dir
+            path::absolute(content_cache_dir)?
                 .join(main_content_file)
                 .to_str()
                 .ok_or(anyhow!("Could not get main content path as unicode"))?,
