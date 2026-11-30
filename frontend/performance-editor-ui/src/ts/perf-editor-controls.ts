@@ -94,7 +94,6 @@ export class PerformanceEditorControls extends PerformanceEditorElement {
   private seek_forward_button: HTMLButtonElement;
   private out_button: HTMLButtonElement;
   private seek_end_button: HTMLButtonElement;
-  private timestamp: HTMLElement;
 
   constructor() {
     super(html);
@@ -114,9 +113,6 @@ export class PerformanceEditorControls extends PerformanceEditorElement {
       "#perf-editor-control-seek-forward",
     )!;
     this.out_button = this.shadow.querySelector("#perf-editor-control-out")!;
-    this.timestamp = this.shadow.querySelector(
-      "#perf-editor-control-timestamp",
-    )!;
 
     set_button_icon(seek_start_icon_raw, this.seek_start_button);
     set_button_icon(seek_end_icon_raw, this.seek_end_button);
@@ -161,14 +157,5 @@ export class PerformanceEditorControls extends PerformanceEditorElement {
       "aria-label",
       playing ? "Pause" : "Play",
     );
-  }
-
-  update_timestamp(currentTime: number) {
-    // convert to 00:00:00 format
-    const date = new Date(0);
-    date.setSeconds(Math.round(currentTime));
-    const timestamp = date.toISOString().substring(11, 19);
-
-    this.timestamp.textContent = timestamp;
   }
 }

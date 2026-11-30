@@ -102,8 +102,8 @@ export class PerformanceEditorLayout extends PerformanceEditorElement {
 
     this.addEventListener("performance-editor-player-time-update", (ev) => {
       // console.log(e.detail.currentTime());
-      this.controls.update_timestamp(ev.current_time);
       this.timeline.playhead_pos = ev.progress;
+      this.timeline.playback_timestamp = ev.current_time;
     });
 
     this.addEventListener("performance-editor-player-ended", () => {
@@ -120,6 +120,13 @@ export class PerformanceEditorLayout extends PerformanceEditorElement {
 
     this.addEventListener("performance-editor-sidebar-export", () => {
       console.log("Export!!!");
+    });
+  }
+
+  connectedCallback() {
+    // when ready, pass video duration to controls and timeline
+    this.addEventListener("performance-editor-player-loaded", (e) => {
+      this.timeline.duration = e.video_duration;
     });
   }
 

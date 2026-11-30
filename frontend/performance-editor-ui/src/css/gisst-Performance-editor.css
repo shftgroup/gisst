@@ -89,11 +89,11 @@ video {
 }
 
 performance-editor-player {
-  border: 1px solid
+  /* border: 1px solid
     light-dark(
       rgba(var(--gisst-light-theme-border)),
       rgba(var(--gisst-dark-theme-border))
-    );
+    ); */
   background-color: black;
   margin: 0.5rem;
   /* border-radius: 0.5rem; */
@@ -105,8 +105,9 @@ performance-editor-player {
 }
 
 .gisst-Performance-editor-player-canvas {
-  width: 90%;
+  width: 100%;
   height: auto;
+  aspect-ratio: 1 / 1;
 }
 
 performance-editor-controls {
@@ -163,21 +164,6 @@ performance-editor-controls {
   color: white;
 }
 
-.gisst-Performance-editor-control-left,
-.gisst-Performance-editor-control-right {
-  flex: 1;
-  flex-wrap: nowrap;
-  justify-content: center;
-  align-items: center;
-}
-
-.gisst-Performance-editor-control-right {
-  display: flex;
-  flex-direction: row;
-  justify-content: flex-end;
-  gap: 24px;
-}
-
 /* Sidebar Details Form + Export */
 performance-editor-sidebar {
   grid-area: sidebar;
@@ -199,7 +185,8 @@ performance-editor-sidebar {
 }
 
 @media (max-width: 800px) {
-  performance-editor-sidebar {
+  performance-editor-sidebar,
+  .gisst-Performance-editor-timestamp-spacer {
     display: none;
   }
 }
@@ -254,9 +241,6 @@ performance-editor-timeline {
 }
 
 .gisst-Performance-editor-timeline-container {
-  display: flex;
-  flex-direction: column;
-  align-self: flex-start;
   min-height: 100px;
   min-width: 100%;
 }
@@ -266,10 +250,45 @@ performance-editor-timeline {
   justify-content: center;
   align-self: center;
   min-width: 100%;
-  padding: 1rem;
   box-sizing: border-box;
 }
 
+.gisst-Performance-editor-timestamp-bar {
+  display: grid;
+  grid-template-areas: "timestamps  spacer";
+  grid-template-columns: minmax(0, 1fr) minmax(0, 350px);
+  margin: 0.5rem;
+}
+
+.gisst-Performance-editor-timestamps-container {
+  grid-area: timestamps;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  gap: 4rem;
+}
+
+.gisst-Performance-editor-timestamp-spacer {
+  grid-area: spacer;
+  min-width: 350px;
+}
+
+.gisst-Performance-editor-timestamps-container > * {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.timestamp {
+  /* background-color: black; */
+  background-color: light-dark(
+    rgb(var(--gisst-light-theme-border)),
+    var(--gisst-dark-theme-bg)
+  );
+  padding: 0.5rem 1rem;
+}
 .gisst-Performance-editor-timeline-segment {
   border: 2px solid rgb(230, 170, 80);
   background-color: rgba(230, 170, 80, 0.25);
@@ -286,9 +305,22 @@ performance-editor-timeline {
   /* background-color: rgba(236, 192, 110, 0.432); */
   background-color: light-dark(
     rgb(var(--gisst-light-theme-border)),
-    rgb(var(--gisst-dark-theme-border))
+    var(--gisst-dark-theme-bg)
   );
   min-height: 100px;
+}
+
+/* timeline dashed line */
+#timeline-bar::after {
+  content: "";
+  display: block;
+  width: 100%;
+  border-bottom: 3px dashed
+    light-dark(
+      rgba(var(--gisst-light-theme-border)),
+      rgba(var(--gisst-dark-theme-border), 0.5)
+    );
+  transform: translateY(-50%);
 }
 
 #timeline-playhead {

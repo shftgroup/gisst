@@ -4,6 +4,7 @@ import { PerformanceEditorElement } from "./perf-editor-element";
 declare global {
   interface HTMLElementEventMap {
     "performance-editor-player-time-update": PerformanceEditorPlayerTimeUpdateEvent;
+    "performance-editor-player-loaded": PerformanceEditorPlayerLoadedEvent;
   }
 }
 
@@ -33,6 +34,15 @@ class PerformanceEditorPlayerEndedEvent extends Event {
   }
 }
 
+class PerformanceEditorPlayerLoadedEvent extends Event {
+  constructor(public readonly video_duration: number) {
+    super("performance-editor-player-loaded", {
+      bubbles: true,
+      composed: true,
+    });
+  }
+}
+
 export class PerformanceEditorPlayer extends PerformanceEditorElement {
   static observedAttributes = ["src"];
   private video: HTMLVideoElement;
@@ -50,9 +60,9 @@ export class PerformanceEditorPlayer extends PerformanceEditorElement {
   connectedCallback() {
     // get video fps and frame count
     const context = this.canvas.getContext("2d");
-    const fps = this.shadow.querySelector<HTMLElement>("#fps-info")!;
+    // const fps = this.shadow.querySelector<HTMLElement>("#fps-info")!;
     // const frame_info = this.shadow.querySelector<HTMLElement>("#frame-info")!;
-    let start_time = 0;
+    // let start_time = 0;
     let start_frames: number | null;
 
     const reset_fps = () => {
@@ -66,6 +76,9 @@ export class PerformanceEditorPlayer extends PerformanceEditorElement {
       this.canvas.width = this.video.videoWidth;
       this.canvas.height = this.video.videoHeight;
       this.is_playing = false;
+      this.dispatchEvent(
+        new PerformanceEditorPlayerLoadedEvent(this.video.duration),
+      );
     });
 
     // canvas drawing loop for video frames
@@ -81,14 +94,14 @@ export class PerformanceEditorPlayer extends PerformanceEditorElement {
         this.canvas.height,
       );
 
-      if (start_frames === null) {
-        start_frames = metadata.presentedFrames;
-        start_time = metadata.mediaTime;
-      } else {
-        const frames = metadata.presentedFrames - start_frames;
-        const seconds = metadata.mediaTime - start_time;
-        fps.innerText = (seconds > 0 ? frames / seconds : 0).toString();
-      }
+      // if (start_frames === null) {
+      //   start_frames = metadata.presentedFrames;
+      //   start_time = metadata.mediaTime;
+      // } else {
+      // const frames = metadata.presentedFrames - start_frames;
+      // const seconds = metadata.mediaTime - start_time;
+      // fps.innerText = (seconds > 0 ? frames / seconds : 0).toString();
+      // }
 
       this.dispatchEvent(
         new PerformanceEditorPlayerTimeUpdateEvent(
@@ -146,6 +159,10 @@ export class PerformanceEditorPlayer extends PerformanceEditorElement {
 
   seek_back() {
     this.video.currentTime -= this.seek_distance;
+  }
+
+  get current_time() {
+    return this.video.currentTime;
   }
 
   get playing() {
