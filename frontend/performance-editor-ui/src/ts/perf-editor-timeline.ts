@@ -56,8 +56,7 @@ export class PerformanceEditorTimeline extends PerformanceEditorElement {
   private timeline: HTMLElement;
   private playhead: HTMLElement;
   private _playhead_pos = 0;
-  // @ts-expect-error: will be used when we handle many segments
-  private segments: PerformanceEditorSegment[];
+  private _segments: PerformanceEditorSegment[];
   private _selected_segment: PerformanceEditorSegment;
   private _playback_timestamp: HTMLElement;
   private _video_duration_timestamp: HTMLElement;
@@ -75,7 +74,7 @@ export class PerformanceEditorTimeline extends PerformanceEditorElement {
 
     // TODO: Remove hardcoded segment
     this._selected_segment = new PerformanceEditorSegment();
-    this.segments = [this._selected_segment];
+    this._segments = [this._selected_segment];
     this.timeline.appendChild(this._selected_segment);
 
     this._playback_timestamp = this.shadow.querySelector<HTMLElement>(
@@ -155,6 +154,10 @@ export class PerformanceEditorTimeline extends PerformanceEditorElement {
     const pos = Math.min(1, Math.max(0, playhead_pos));
     this._playhead_pos = pos;
     this.playhead.style.left = `${pos * 100}%`;
+  }
+
+  get segments(): PerformanceEditorSegment[] {
+    return this._segments;
   }
 
   set_segment_in(segment_in: number) {

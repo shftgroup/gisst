@@ -42,6 +42,16 @@ interface FullInstance {
   work: Work;
 }
 
+interface PerfTrimReq {
+  name: string;
+  description: string;
+  segment_in: number;
+  segment_out: number;
+}
+
+type PerfTrimReqValidation =
+  "ok" | "invalid_name" | "invalid_description" | "invalid_segment";
+
 export class PerformanceEditorLayout extends PerformanceEditorElement {
   static observedAttributes = ["replay-id"];
   private _replay?: Replay;
@@ -140,7 +150,7 @@ export class PerformanceEditorLayout extends PerformanceEditorElement {
     );
 
     this.addEventListener("performance-editor-sidebar-export", () => {
-      console.log("Export!!!");
+      this.#export();
     });
   }
 
@@ -178,5 +188,61 @@ export class PerformanceEditorLayout extends PerformanceEditorElement {
   set work(work: Work) {
     this._work = work;
     this.sidebar.update_game_data(this._work);
+  }
+
+  get #trim_request() {
+    const segments = this.timeline.segments;
+    if (segments.length < 0) {
+      return null;
+    }
+    // TODO: Make it work for more than one segment?
+    const segment_in = segments[0].segment_in;
+    const segment_out = segments[0].segment_out;
+
+    const request: PerfTrimReq = {
+      name: this.sidebar.name.trim(),
+      description: this.sidebar.description.trim(),
+      segment_in,
+      segment_out,
+    };
+
+    return request;
+  }
+
+  #validate_trim_request(request: PerfTrimReq): PerfTrimReqValidation {
+    if (request.name.length <= 0) return "invalid_name";
+    if (request.description.length <= 0) return "invalid_description";
+    if (
+      request.segment_in < 0 ||
+      request.segment_in >= 1 ||
+      request.segment_out <= 0 ||
+      request.segment_out > 1 ||
+      request.segment_in >= request.segment_out
+    )
+      return "invalid_segment";
+
+    return "ok";
+  }
+
+  #export() {
+    if (!this._replay) {
+      alert("Replay data not loaded from API.");
+      return;
+    }
+    if (this.#trim_request === null) {
+      alert("Please create a segment before exporting.");
+      return;
+    }
+
+    const validation = this.#validate_trim_request(this.#trim_request);
+    if (validation !== "ok") {
+      alert(`Trim request invalid: ${validation}`);
+      return;
+    }
+
+    alert(
+      `POST /replay/${this._replay.replay_id}/trim\n\n${JSON.stringify(this.#trim_request, null, 2)}`,
+    );
+    // TODO: Make API request to backend
   }
 }
