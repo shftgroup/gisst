@@ -3,10 +3,28 @@ performance-editor-layout {
   display: grid;
   min-width: 100%;
   min-height: 100%;
-  background: var(--gisst-light-theme-bg);
-  background-color: lightblue;
-  font-family: sans-serif;
-  color: black;
+  /* background: var(--gisst-light-theme-bg);
+  background-color: lightblue; */
+  /* font-family: sans-serif; */
+
+  background-color: light-dark(
+    var(--gisst-light-theme-bg),
+    var(--gisst-dark-theme-bg)
+  );
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    Oxygen,
+    Ubuntu,
+    Cantarell,
+    "Open Sans",
+    "Helvetica Neue",
+    sans-serif;
+
+  /* color: black; */
   font-size: 1.5rem;
   justify-content: stretch;
   align-items: stretch;
@@ -29,7 +47,7 @@ video {
 /* Grid template for layout of custom elements */
 /* Define grid child sizes here instead of in individual children */
 .gisst-Performance-editor-body {
-  border: 2px solid red;
+  /* border: 2px solid red; */
   min-width: fit-content;
   display: grid;
   grid-template-areas:
@@ -41,14 +59,20 @@ video {
   gap: 0.5rem;
 }
 
-.gisst-Performance-editor-body > * {
+/* .gisst-Performance-editor-body > * {
   border: 2px solid cornflowerblue;
-}
+} */
 
 /* ---- Grid Children ----  */
 
 .gisst-Performance-editor-header {
   grid-area: header;
+  border: 2px solid
+    light-dark(
+      rgba(var(--gisst-light-theme-border)),
+      rgba(var(--gisst-dark-theme-border))
+    );
+  border-radius: 0.5rem;
 }
 
 /* Media Window + Control Bar */
@@ -61,7 +85,12 @@ video {
 }
 
 performance-editor-player {
-  border: 2px solid darkorange;
+  border: 2px solid
+    light-dark(
+      rgba(var(--gisst-light-theme-border)),
+      rgba(var(--gisst-dark-theme-border))
+    );
+  border-radius: 0.5rem;
   aspect-ratio: 1 / 1;
   min-width: 0;
   max-width: 100%;
@@ -69,8 +98,12 @@ performance-editor-player {
   flex: 1;
 }
 
+.gisst-Performance-editor-player-canvas {
+  width: 90%;
+  height: auto;
+}
+
 performance-editor-controls {
-  border: 2px solid darkorange;
   display: flex;
   flex-wrap: nowrap;
   min-height: 64px;
@@ -88,6 +121,16 @@ performance-editor-controls {
   gap: 8px;
 }
 
+.gisst-Performance-editor-control-buttons > button {
+  background-color: light-dark(
+    var(--gisst-light-theme-primary),
+    var(--gisst-dark-theme-primary)
+  );
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
 .gisst-Performance-editor-in > svg {
   transform: scaleX(-1);
 }
@@ -96,13 +139,17 @@ performance-editor-controls {
 .gisst-Performance-editor-out > svg {
   width: 1.5em;
   height: auto;
+  color: white;
 }
 
+.gisst-Performance-editor-seek-start > svg,
+.gisst-Performance-editor-seek-end > svg,
 .gisst-Performance-editor-seek-back > svg,
 .gisst-Performance-editor-play-pause > svg,
 .gisst-Performance-editor-seek-forward > svg {
   width: 1.75em;
   height: auto;
+  color: white;
 }
 
 .gisst-Performance-editor-control-left,
@@ -123,6 +170,12 @@ performance-editor-controls {
 /* Sidebar Details Form + Export */
 performance-editor-sidebar {
   grid-area: sidebar;
+  border: 2px solid
+    light-dark(
+      rgba(var(--gisst-light-theme-border)),
+      rgba(var(--gisst-dark-theme-border))
+    );
+  border-radius: 0.5rem;
   display: flex;
   flex-direction: column;
   padding: 1rem;
@@ -152,6 +205,20 @@ input {
 
 .gisst-Performance-editor-sidebar-bottom {
   align-self: flex-end;
+}
+
+.gisst-Performance-editor-sidebar-export-btn {
+  background-color: light-dark(
+    var(--gisst-light-theme-primary),
+    var(--gisst-dark-theme-primary)
+  );
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.gisst-Performance-editor-export {
+  color: white;
 }
 
 /* Timeline Bar + Controls */
@@ -188,8 +255,8 @@ performance-editor-timeline {
 
 #timeline-bar {
   position: relative;
-  border: 2px solid orange;
-  background-color: rgba(236, 192, 110, 0.432);
+  /* border: 2px solid orange; */
+  /* background-color: rgba(236, 192, 110, 0.432); */
   min-height: 100px;
 }
 
