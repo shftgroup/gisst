@@ -137,7 +137,7 @@ async fn main() -> Result<(), IngestError> {
         None,
     )
     .await?;
-    let indexer = gisst::search::MeiliIndexer::new(&meili_url, &meili_api_key)?;
+    let indexer = gisst::search::meili_indexer(&meili_url, &meili_api_key)?;
     let mut dep_ids = Vec::with_capacity(deps.len());
     for (i, dep) in deps.iter().enumerate() {
         let dep = std::path::Path::new(dep);

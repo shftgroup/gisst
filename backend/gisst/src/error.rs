@@ -192,11 +192,11 @@ pub enum SearchIndex {
     #[error("SQL error {0}")]
     Sql(#[from] sqlx::Error),
     #[error("Meilisearch error {0}")]
-    Meili(#[from] meilisearch_sdk::errors::Error),
+    Meili(#[from] search_api::MeiliError),
 }
 
 #[derive(Debug, thiserror::Error)]
 pub enum Search {
     #[error("Meilisearch error {0}")]
-    Meili(#[from] meilisearch_sdk::errors::Error),
+    Meili(#[from] search_api::MeiliError),
 }

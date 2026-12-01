@@ -150,9 +150,9 @@ jobs:
         log-output: stderr,stdout # same as true
         log-output-if: failure
         working-directory: backend/meili
-    - name: Create meili index # TODO: this should be factored into a different rust crate because it doesn't strictly need a lot of dependencies, but we'll pay the build time cost twice during CI
+    - name: Create meili index
       working-directory: backend
-      run: cargo run --bin gisst-cli -- init-indices
+      run: cargo run --bin init-indices -- $MEILI_URL $MEILI_API_KEY
     - name: Create test data
       working-directory: frontend/server-ui
       run: node scripts/gendata.js $MEILI_URL

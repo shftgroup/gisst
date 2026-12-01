@@ -30,11 +30,5 @@ fscommon.workspace = true
 zip = { workspace = true, features = ["deflate"] }
 opentelemetry.workspace = true
 num-traits.workspace = true
-meilisearch-sdk = { workspace = true, features = ["jwt_aws_lc_rs"] }
-reqwest = { workspace = true, features = ["stream", "json", "charset", "rustls", "http2", "system-proxy"] }
+search-api.workspace = true
 futures.workspace = true
-futures-core.workspace = true
-futures-io.workspace = true
-pin-project-lite.workspace = true
-yaup.workspace = true
-async-trait.workspace = true

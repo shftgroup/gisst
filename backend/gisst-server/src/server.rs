@@ -60,11 +60,9 @@ impl ServerState {
         );
         let mut template_environment = minijinja::Environment::new();
         template_environment.set_loader(minijinja::path_loader("gisst-server/src/templates"));
-        let indexer = gisst::search::MeiliIndexer::new(
-            &config.search.meili_url,
-            &config.search.meili_api_key,
-        )?;
-        let search = gisst::search::MeiliSearch::new(
+        let indexer =
+            gisst::search::meili_indexer(&config.search.meili_url, &config.search.meili_api_key)?;
+        let search = gisst::search::meili_search(
             &config.search.meili_url,
             &config.search.meili_external_url,
             &config.search.meili_search_key,

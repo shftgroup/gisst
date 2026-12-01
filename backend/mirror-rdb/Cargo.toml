@@ -9,7 +9,7 @@ license.workspace = true
 [dependencies]
 thiserror.workspace = true
 log.workspace = true
-tokio = { workspace = true, features = ["full"] }
+tokio.workspace = true
 sqlx = { workspace = true, features = ["runtime-tokio", "tls-rustls-aws-lc-rs", "postgres", "uuid", "chrono", "json"] }
 env_logger.workspace = true
 clap = { workspace = true, features = ["derive", "cargo", "env"] }

@@ -1,0 +1,9 @@
+[package]
+name = "init-indices"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+search-api.workspace = true
+tokio.workspace = true

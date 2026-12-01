@@ -24,7 +24,7 @@ secrecy = { workspace = true, features = ["serde"] }
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true, features = ["raw_value"] }
 thiserror.workspace = true
-tokio = { workspace = true, features = ["full"] }
+tokio.workspace = true
 tower = { workspace = true, features = ["util"] }
 tower-http = { workspace = true, features = ["fs", "trace", "cors"] }
 tracing = { workspace = true, features = ["attributes"] }
@@ -35,6 +35,7 @@ serde_with.workspace = true
 chrono = { workspace = true, features = ["clock"] }
 axum-login.workspace = true
 tower-sessions = { workspace = true, features = ["memory-store", "axum-core"] }
+search-api.workspace = true
 oauth2.workspace = true
 oauth2-reqwest.workspace = true
 reqwest = { workspace = true, features = ["json", "charset", "rustls", "http2", "system-proxy"] }

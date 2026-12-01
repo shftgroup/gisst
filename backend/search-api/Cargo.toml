@@ -1,0 +1,16 @@
+[package]
+name = "search-api"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+meilisearch-sdk = { workspace = true, features = ["jwt_aws_lc_rs"] }
+reqwest = { workspace = true, features = ["stream", "json", "charset", "rustls", "http2", "system-proxy"] }
+yaup.workspace = true
+async-trait.workspace = true
+futures-io.workspace = true
+futures-core.workspace = true
+pin-project-lite.workspace = true
+serde                   = { workspace = true, features = ["derive"] }
+bytes                   = { workspace = true, features = ["serde"] }

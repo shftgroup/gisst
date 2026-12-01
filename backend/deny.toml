@@ -102,6 +102,7 @@ allow = [
     "Unicode-3.0",
     "ISC",
     "BSD-3-Clause",
+    "BSD-2-Clause",
     "GPL-2.0-or-later",
     "CDLA-Permissive-2.0",
     "AGPL-3.0-or-later",
@@ -239,19 +240,19 @@ unused = 'deny'
 
 [bans.build]
 allow-build-scripts = [
-  "anyhow@1.0.104",
+  "anyhow@1.0.105",
   "aws-lc-rs@1.19.0",
   "aws-lc-sys@0.47.0",
   "bindgen@0.73.2",
   "clang-sys@1.9.1",
-  "constant_time_eq@0.6.1",
-  "cookie@0.18.2",
-  "crc32fast@1.5.5",
+  "constant_time_eq@0.6.2",
+  "cookie@0.18.3",
+  "crc32fast@1.5.6",
   "crossbeam-queue@0.3.13",
   "crossbeam-utils@0.8.23",
   "encoding_rs@0.8.44",
-  "ffmpeg-next@9.0.0",
-  "ffmpeg-sys-next@9.0.1",
+  "ffmpeg-next@9.1.0",
+  "ffmpeg-sys-next@9.1.1",
   "fs-err@3.3.2",
   "generic-array@0.14.9",
   "getrandom@0.3.4",
@@ -264,7 +265,7 @@ allow-build-scripts = [
   "libc@0.2.191",
   "mime_guess@2.0.5",
   "multer@3.1.0",
-  "nix@0.31.3",
+  "nix@0.32.0",
   "num-traits@0.2.19",
   "objc2@0.6.5",
   "parking_lot_core@0.9.12",
@@ -294,10 +295,10 @@ allow-build-scripts = [
   "windows_x86_64_gnu@0.52.6",
   "windows_x86_64_msvc@0.52.6",
   "x11-dl@2.21.0",
-  "zerocopy@0.8.63",
+  "zerocopy@0.8.66",
   "zmij@1.0.23",
-  "zstd-safe@8.2.0",
-  "zstd-sys@2.1.2+zstd.1.5.7"
+  "zstd-safe@8.4.0",
+  "zstd-sys@2.2.0+zstd.1.6.0"
 ]
 interpreted = "deny"
 
