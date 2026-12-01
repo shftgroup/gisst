@@ -51,7 +51,7 @@ export class PerformanceEditorPlayer extends PerformanceEditorElement {
     // get video fps and frame count
     const context = this.canvas.getContext("2d");
     const fps = this.shadow.querySelector<HTMLElement>("#fps-info")!;
-    const frame_info = this.shadow.querySelector<HTMLElement>("#frame-info")!;
+    // const frame_info = this.shadow.querySelector<HTMLElement>("#frame-info")!;
     let start_time = 0;
     let start_frames: number | null;
 
@@ -97,7 +97,7 @@ export class PerformanceEditorPlayer extends PerformanceEditorElement {
         ),
       );
 
-      frame_info.innerText = metadata.presentedFrames.toString();
+      // frame_info.innerText = metadata.presentedFrames.toString();
       this.video.requestVideoFrameCallback(update_canvas);
     };
     this.video.requestVideoFrameCallback(update_canvas);
