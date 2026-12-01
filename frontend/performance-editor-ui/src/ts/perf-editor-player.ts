@@ -34,6 +34,7 @@ class PerformanceEditorPlayerEndedEvent extends Event {
 }
 
 export class PerformanceEditorPlayer extends PerformanceEditorElement {
+  static observedAttributes = ["src"];
   private video: HTMLVideoElement;
   private canvas: HTMLCanvasElement;
   private seek_distance = 15;
@@ -64,6 +65,7 @@ export class PerformanceEditorPlayer extends PerformanceEditorElement {
     this.video.addEventListener("loadedmetadata", () => {
       this.canvas.width = this.video.videoWidth;
       this.canvas.height = this.video.videoHeight;
+      this.is_playing = false;
     });
 
     // canvas drawing loop for video frames
@@ -111,6 +113,14 @@ export class PerformanceEditorPlayer extends PerformanceEditorElement {
     this.is_playing = true;
   }
 
+  attributeChangedCallback(
+    name: string,
+    _old_value: string,
+    new_value: string,
+  ) {
+    if (name === "src") this.src = new_value;
+  }
+
   pause() {
     this.video.pause();
     this.is_playing = false;
@@ -140,5 +150,13 @@ export class PerformanceEditorPlayer extends PerformanceEditorElement {
 
   get playing() {
     return this.is_playing;
+  }
+
+  get src() {
+    return this.video.src;
+  }
+
+  set src(src: string) {
+    this.video.src = src;
   }
 }
