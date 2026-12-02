@@ -1,9 +1,34 @@
 #![allow(clippy::missing_errors_doc)]
 
 use fatfs::FsOptions;
-
+pub mod error {
+    #[derive(Debug, thiserror::Error)]
+    pub enum FSList {
+        #[error("IO error")]
+        IO(#[from] std::io::Error),
+        #[error("mbr error")]
+        MBR(#[from] mbrman::Error),
+        #[error("fat filesystem IO error")]
+        FATFS(#[from] fatfs::Error<std::io::Error>),
+        #[error("filesystem error")]
+        FATError(String),
+        #[error("filetype DB error")]
+        FiletypeDB,
+        #[error("subobject path error")]
+        Path,
+        #[error("partition id error")]
+        PartitionID(#[from] std::num::ParseIntError),
+        #[error("directory zip error")]
+        ZIP(#[from] zip::result::ZipError),
+        #[error("fs traversal error: depth limit exceeded")]
+        TraversalDepth,
+        #[error("fs traversal error: path {0} invalid or not found")]
+        TraversalPath(String),
+        #[error("fs traversal error: file {0} invalid or not found")]
+        FileNotFound(String),
+    }
+}
 use crate::error::FSList;
-
 const DEPTH_LIMIT: usize = 1024;
 
 #[derive(serde::Serialize, Clone, Debug)]
@@ -145,11 +170,6 @@ fn get_lst_mut<'a>(
     } else {
         get_lst_mut(lst.children.get_mut(idx_path[0])?, &idx_path[1..])
     }
-}
-
-#[must_use]
-pub fn file_to_path(storage_root: &str, file: &crate::models::File) -> std::path::PathBuf {
-    std::path::PathBuf::from(&format!("{storage_root}/{}", file.file_dest_path))
 }
 
 #[tracing::instrument]

@@ -3,10 +3,8 @@ name                    = "gisst"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-
-[features]
-default=[]
-fatfs_logging=["fatfs/log_level_trace"]
+[package.metadata.cargo-machete]
+ignored = ["md-5"]
 
 [dependencies]
 sqlx = { workspace = true, features = ["migrate", "runtime-tokio", "tls-rustls-aws-lc-rs", "postgres", "uuid", "chrono", "json", "macros"] }
@@ -23,11 +21,6 @@ async-compression       = { workspace = true, features = ["tokio", "gzip"] }
 chrono = { workspace = true, features = ["serde"] }
 serde_with.workspace = true
 tracing.workspace = true
-tree_magic_mini = { workspace = true, features = ["with-gpl-data"] }
-fatfs = { git = "https://github.com/rafalh/rust-fatfs/", rev = "c4b88477b22ca7e5131fbd8891f62a5deaa88e6e" }
-mbrman.workspace = true
-fscommon.workspace = true
-zip = { workspace = true, features = ["deflate"] }
 opentelemetry.workspace = true
 num-traits.workspace = true
 search-api.workspace = true

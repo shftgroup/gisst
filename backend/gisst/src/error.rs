@@ -104,32 +104,6 @@ impl fmt::Display for RecordSQL {
 }
 
 #[derive(Debug, thiserror::Error)]
-pub enum FSList {
-    #[error("IO error")]
-    IO(#[from] std::io::Error),
-    #[error("mbr error")]
-    MBR(#[from] mbrman::Error),
-    #[error("fat filesystem IO error")]
-    FATFS(#[from] fatfs::Error<std::io::Error>),
-    #[error("filesystem error")]
-    FATError(String),
-    #[error("filetype DB error")]
-    FiletypeDB,
-    #[error("subobject path error")]
-    Path,
-    #[error("partition id error")]
-    PartitionID(#[from] std::num::ParseIntError),
-    #[error("directory zip error")]
-    ZIP(#[from] zip::result::ZipError),
-    #[error("fs traversal error: depth limit exceeded")]
-    TraversalDepth,
-    #[error("fs traversal error: path {0} invalid or not found")]
-    TraversalPath(String),
-    #[error("fs traversal error: file {0} invalid or not found")]
-    FileNotFound(String),
-}
-
-#[derive(Debug, thiserror::Error)]
 pub enum V86Clone {
     #[error("instance {0} not found")]
     InstanceNotFound(Uuid),

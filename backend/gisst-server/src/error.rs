@@ -75,7 +75,7 @@ pub enum ServerError {
     #[error("multipart request error")]
     Multipart(#[from] MultipartError),
     #[error("filesystem listing error")]
-    FSList(#[from] gisst::error::FSList),
+    FSList(#[from] fatfs_list::error::FSList),
     #[error("subobject access error")]
     Subobject(String),
     #[error("state required for clone command")]

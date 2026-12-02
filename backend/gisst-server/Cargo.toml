@@ -7,7 +7,7 @@ license.workspace = true
 [features]
 default=[]
 dummy_auth=[]
-fatfs_logging=["gisst/fatfs_logging"]
+fatfs_logging=["fatfs-list/fatfs_logging"]
 
 [dependencies]
 anyhow.workspace = true
@@ -16,7 +16,7 @@ axum-server.workspace = true
 base64.workspace = true
 rustls.workspace = true
 bytes = { workspace = true, features = ["serde"] }
-config = { workspace = true, features = ["toml"] }
+fatfs-list.workspace = true
 futures.workspace = true
 sqlx = { workspace = true, features = ["migrate", "runtime-tokio", "tls-rustls-aws-lc-rs", "postgres", "uuid", "chrono", "json", "macros"] }
 minijinja = { workspace = true, features = ["builtins", "macros", "json", "serde", "urlencode"] }
