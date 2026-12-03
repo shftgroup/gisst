@@ -404,15 +404,6 @@ fn main() {
         });
     let outfile = std::path::PathBuf::from(args.get(2).unwrap());
     let corefile = args.get(3).unwrap().clone();
-    let core_full_path = &std::env::current_dir()
-        .unwrap_or_else(|e| {
-            println!(
-                "{}",
-                json!({"status":"error", "error":"Failed to get cwd", "cause":format!("{e:#}")})
-            );
-            std::process::exit(-1);
-        })
-        .join(&corefile);
     let romfile = args.get(4).unwrap().clone();
     if let Err(e) = ffmpeg_next::init() {
         println!(
@@ -424,7 +415,7 @@ fn main() {
     ffmpeg_next::log::set_level(ffmpeg_next::log::Level::Quiet);
     // TODO: handle other files like dependencies?  chdir to system path?
     let mut emu = Emulator::create_with_gfx(
-        core_full_path,
+        Path::new(&corefile),
         Path::new(&romfile),
         Box::new(retro_rs::GlGfx::default()),
     );
