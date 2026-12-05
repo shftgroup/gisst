@@ -8,7 +8,13 @@ export interface Replay {
   replay_id: string;
   replay_name: string;
   replay_description: string;
+  instance_id: string;
+  creator_id: string;
   replay_forked_from?: string;
+  file_id: string;
+  created_on: Date;
+  hidden: boolean;
+  video_id?: string;
 }
 
 export interface Work {
@@ -19,28 +25,32 @@ export interface Work {
   work_derived_from?: string;
 }
 
-export class PerformanceEditorLayout extends PerformanceEditorElement {
-  replay: Replay;
+interface Instance {
+  instance_id: string;
+  work_id: string;
+  environment_id: string;
+  instance_config?: object;
+  created_on: Date;
+  derived_from_instance?: string;
+  derived_from_state?: string;
+  creator_id?: string;
+}
+
+interface FullInstance {
+  info: Instance;
   work: Work;
+}
+
+export class PerformanceEditorLayout extends PerformanceEditorElement {
+  static observedAttributes = ["replay-id"];
+  private _replay?: Replay;
+  private _work?: Work;
   private player: PerformanceEditorPlayer;
   private controls: PerformanceEditorControls;
   private sidebar: PerformanceEditorSidebar;
 
   constructor() {
     super(html);
-
-    this.replay = {
-      replay_id: "f0e5cf2f-fded-4d88-91b1-e04ed46962c0",
-      replay_name: "Dummy Data Name",
-      replay_description: "Dummy Data Description",
-    };
-
-    this.work = {
-      work_id: "3e7be7ac-eb25-4d5c-83de-3076e0374dea",
-      work_name: "Dummy Data Name",
-      work_version: "1.0",
-      work_platform: "Dummy Data Platform",
-    };
 
     this.player = this.shadow.querySelector("performance-editor-player")!;
     this.controls = this.shadow.querySelector("performance-editor-controls")!;
@@ -79,12 +89,37 @@ export class PerformanceEditorLayout extends PerformanceEditorElement {
       this.controls.update_timestamp(ev.current_time);
     });
 
-    // Sidebar
-    this.sidebar.update_original_replay(this.replay);
-    this.sidebar.update_game_data(this.work);
-
     this.addEventListener("performance-editor-sidebar-export", () => {
       console.log("Export!!!");
     });
+  }
+
+  attributeChangedCallback(name: string, old_value: string, new_value: string) {
+    if (name === "replay-id" && old_value !== new_value) {
+      void this.#fetch_replay_info(new_value);
+    }
+  }
+
+  async #fetch_replay_info(replay_id: string) {
+    // TODO: Surface API request fail somewhere in ui?
+    const replay_info = (await (
+      await fetch(`/replays/${replay_id}`)
+    ).json()) as Replay;
+    const instance_info = (await (
+      await fetch(`/instances/${replay_info.instance_id}`)
+    ).json()) as FullInstance;
+
+    this.replay = replay_info;
+    this.work = instance_info.work;
+  }
+
+  set replay(replay: Replay) {
+    this._replay = replay;
+    this.sidebar.update_original_replay(this._replay);
+  }
+
+  set work(work: Work) {
+    this._work = work;
+    this.sidebar.update_game_data(this._work);
   }
 }

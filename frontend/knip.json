@@ -17,6 +17,9 @@
     "server-ui": {
       "entry": ["mock-api/index.ts"]
     },
+    "performance-editor-ui": {
+      "entry": ["mock-api/index.ts"]
+    },
     ".": {}
   }
 }

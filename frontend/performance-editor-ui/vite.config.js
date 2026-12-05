@@ -1,6 +1,7 @@
 import { resolve } from "path";
 import { defineConfig } from "vite";
 import dts from "vite-plugin-dts";
+import mockApiPlugin from "@gisst/vite-mock-api";
 
 export default defineConfig({
   server: {
@@ -23,5 +24,6 @@ export default defineConfig({
       insertTypesEntry: true,
       copyDtsFiles: true,
     }),
+    mockApiPlugin(),
   ],
 });

@@ -20,6 +20,7 @@ frontend/frontend-web/mock-api/index.cjs
 frontend/frontend-web/.index-xhr
 frontend/frontend-web/public/assets/assets_minimal.zip
 frontend/server-ui/mock-api/index.cjs
+frontend/performance-editor-ui/mock-api/index.cjs
 frontend/node_modules
 frontend/frontend-embed/types
 frontend/gisst-player-ui/test-results
