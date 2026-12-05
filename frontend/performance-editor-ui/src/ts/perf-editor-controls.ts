@@ -76,42 +76,26 @@ export class PerformanceEditorControls extends PerformanceEditorElement {
   constructor() {
     super(html);
 
-    this.in_button = this.shadow.querySelector<HTMLButtonElement>(
-      "#perf-editor-control-in",
-    )!;
-    this.seek_back_button = this.shadow.querySelector<HTMLButtonElement>(
+    this.in_button = this.shadow.querySelector("#perf-editor-control-in")!;
+    this.seek_back_button = this.shadow.querySelector(
       "#perf-editor-control-seek-back",
     )!;
-    this.play_pause_button = this.shadow.querySelector<HTMLButtonElement>(
+    this.play_pause_button = this.shadow.querySelector(
       "#perf-editor-control-play-pause",
     )!;
-    this.seek_forward_button = this.shadow.querySelector<HTMLButtonElement>(
+    this.seek_forward_button = this.shadow.querySelector(
       "#perf-editor-control-seek-forward",
     )!;
-    this.out_button = this.shadow.querySelector<HTMLButtonElement>(
-      "#perf-editor-control-out",
-    )!;
-    this.timestamp = this.shadow.querySelector<HTMLElement>(
+    this.out_button = this.shadow.querySelector("#perf-editor-control-out")!;
+    this.timestamp = this.shadow.querySelector(
       "#perf-editor-control-timestamp",
     )!;
 
-    const in_icon = set_button_icon(in_out_icon_raw, this.in_button);
-    const seek_back_icon = set_button_icon(
-      rewind_icon_raw,
-      this.seek_back_button,
-    );
-    const play_icon = set_button_icon(play_icon_raw, this.play_pause_button);
-    const seek_forward_icon = set_button_icon(
-      fast_forward_icon_raw,
-      this.seek_forward_button,
-    );
-    const out_icon = set_button_icon(in_out_icon_raw, this.out_button);
-
-    in_icon.classList.add("gisst-Performance-editor-in");
-    seek_back_icon.classList.add("gisst-Performance-editor-seek-back");
-    play_icon.classList.add("gisst-Performance-editor-play");
-    seek_forward_icon.classList.add("gisst-Performance-editor-seek-forward");
-    out_icon.classList.add("gisst-Performance-editor-out");
+    set_button_icon(in_out_icon_raw, this.in_button);
+    set_button_icon(rewind_icon_raw, this.seek_back_button);
+    set_button_icon(play_icon_raw, this.play_pause_button);
+    set_button_icon(fast_forward_icon_raw, this.seek_forward_button);
+    set_button_icon(in_out_icon_raw, this.out_button);
 
     this.in_button.addEventListener("click", () => {
       this.dispatchEvent(new PerformanceEditorControlsMarkInEvent());
@@ -139,14 +123,9 @@ export class PerformanceEditorControls extends PerformanceEditorElement {
 
   set playing(value: boolean) {
     if (!value) {
-      const play_icon = set_button_icon(play_icon_raw, this.play_pause_button);
-      play_icon.classList.add("gisst-Performance-editor-play");
+      set_button_icon(play_icon_raw, this.play_pause_button);
     } else {
-      const pause_icon = set_button_icon(
-        pause_icon_raw,
-        this.play_pause_button,
-      );
-      pause_icon.classList.add("gisst-Performance-editor-pause");
+      set_button_icon(pause_icon_raw, this.play_pause_button);
     }
 
     const old_value = this.playing_value;
@@ -167,5 +146,3 @@ export class PerformanceEditorControls extends PerformanceEditorElement {
     this.timestamp.textContent = timestamp;
   }
 }
-
-customElements.define("performance-editor-controls", PerformanceEditorControls);

@@ -19,7 +19,7 @@ export interface Work {
   work_derived_from?: string;
 }
 
-class PerformanceEditorLayout extends PerformanceEditorElement {
+export class PerformanceEditorLayout extends PerformanceEditorElement {
   replay: Replay;
   work: Work;
   private player: PerformanceEditorPlayer;
@@ -42,15 +42,9 @@ class PerformanceEditorLayout extends PerformanceEditorElement {
       work_platform: "Dummy Data Platform",
     };
 
-    this.player = this.shadow.querySelector<PerformanceEditorPlayer>(
-      "performance-editor-player",
-    )!;
-    this.controls = this.shadow.querySelector<PerformanceEditorControls>(
-      "performance-editor-controls",
-    )!;
-    this.sidebar = this.shadow.querySelector<PerformanceEditorSidebar>(
-      "performance-editor-sidebar",
-    )!;
+    this.player = this.shadow.querySelector("performance-editor-player")!;
+    this.controls = this.shadow.querySelector("performance-editor-controls")!;
+    this.sidebar = this.shadow.querySelector("performance-editor-sidebar")!;
 
     // Control Bar
     this.addEventListener("performance-editor-controls-mark-in", () => {
@@ -94,5 +88,3 @@ class PerformanceEditorLayout extends PerformanceEditorElement {
     });
   }
 }
-
-customElements.define("performance-editor-layout", PerformanceEditorLayout);

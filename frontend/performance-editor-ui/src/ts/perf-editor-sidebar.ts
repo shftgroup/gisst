@@ -34,28 +34,26 @@ export class PerformanceEditorSidebar extends PerformanceEditorElement {
   constructor() {
     super(html);
 
-    this.name_input = this.shadow.querySelector<HTMLInputElement>(
-      "#perf-editor-sidebar-name",
-    )!;
-    this.description_input = this.shadow.querySelector<HTMLInputElement>(
+    this.name_input = this.shadow.querySelector("#perf-editor-sidebar-name")!;
+    this.description_input = this.shadow.querySelector(
       "#perf-editor-sidebar-description",
     )!;
-    this.original_name_span = this.shadow.querySelector<HTMLSpanElement>(
+    this.original_name_span = this.shadow.querySelector(
       "#perf-editor-sidebar-original-name",
     )!;
-    this.original_description_span = this.shadow.querySelector<HTMLSpanElement>(
+    this.original_description_span = this.shadow.querySelector(
       "#perf-editor-sidebar-original-description",
     )!;
-    this.game_name_span = this.shadow.querySelector<HTMLSpanElement>(
+    this.game_name_span = this.shadow.querySelector(
       "#perf-editor-sidebar-game-name",
     )!;
-    this.game_platform_span = this.shadow.querySelector<HTMLSpanElement>(
+    this.game_platform_span = this.shadow.querySelector(
       "#perf-editor-sidebar-game-platform",
     )!;
-    this.game_version_span = this.shadow.querySelector<HTMLSpanElement>(
+    this.game_version_span = this.shadow.querySelector(
       "#perf-editor-sidebar-game-version",
     )!;
-    this.export_button = this.shadow.querySelector<HTMLButtonElement>(
+    this.export_button = this.shadow.querySelector(
       "#perf-editor-sidebar-export",
     )!;
 
@@ -134,5 +132,3 @@ export class PerformanceEditorSidebar extends PerformanceEditorElement {
     this.game_version = work.work_version;
   }
 }
-
-customElements.define("performance-editor-sidebar", PerformanceEditorSidebar);

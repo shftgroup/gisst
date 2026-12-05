@@ -24,18 +24,14 @@ export class PerformanceEditorPlayer extends PerformanceEditorElement {
   constructor() {
     super(html);
 
-    this.video = this.shadow.querySelector<HTMLVideoElement>(
-      "#perf-editor-video-player",
-    )!;
-    this.canvas = this.shadow.querySelector<HTMLCanvasElement>(
-      "#perf-editor-player-canvas",
-    )!;
+    this.video = this.shadow.querySelector("#perf-editor-video-player")!;
+    this.canvas = this.shadow.querySelector("#perf-editor-player-canvas")!;
   }
 
   connectedCallback() {
     const context = this.canvas.getContext("2d");
-    const fps = this.shadow.querySelector("#fps-info") as HTMLElement;
-    const frame_info = this.shadow.querySelector("#frame-info") as HTMLElement;
+    const fps = this.shadow.querySelector<HTMLElement>("#fps-info")!;
+    const frame_info = this.shadow.querySelector<HTMLElement>("#frame-info")!;
     let start_time = 0;
     let start_frames: number | null;
 
@@ -94,5 +90,3 @@ export class PerformanceEditorPlayer extends PerformanceEditorElement {
     this.video.currentTime -= this.seek_distance;
   }
 }
-
-customElements.define("performance-editor-player", PerformanceEditorPlayer);

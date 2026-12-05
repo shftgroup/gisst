@@ -89,20 +89,19 @@ performance-editor-controls {
   gap: 8px;
 }
 
-.gisst-Performance-editor-in {
+.gisst-Performance-editor-in > svg {
   transform: scaleX(-1);
 }
 
-.gisst-Performance-editor-in,
-.gisst-Performance-editor-out {
+.gisst-Performance-editor-in > svg,
+.gisst-Performance-editor-out > svg {
   width: 1.5em;
   height: auto;
 }
 
-.gisst-Performance-editor-seek-back,
-.gisst-Performance-editor-play,
-.gisst-Performance-editor-pause,
-.gisst-Performance-editor-seek-forward {
+.gisst-Performance-editor-seek-back > svg,
+.gisst-Performance-editor-play-pause > svg,
+.gisst-Performance-editor-seek-forward > svg {
   width: 1.75em;
   height: auto;
 }
