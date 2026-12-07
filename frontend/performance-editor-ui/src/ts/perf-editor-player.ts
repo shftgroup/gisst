@@ -63,13 +63,13 @@ export class PerformanceEditorPlayer extends PerformanceEditorElement {
     // const fps = this.shadow.querySelector<HTMLElement>("#fps-info")!;
     // const frame_info = this.shadow.querySelector<HTMLElement>("#frame-info")!;
     // let start_time = 0;
-    let start_frames: number | null;
+    // let start_frames: number | null;
 
-    const reset_fps = () => {
-      start_frames = null;
-    };
-    this.video.addEventListener("play", reset_fps);
-    this.video.addEventListener("seeked", reset_fps);
+    // const reset_fps = () => {
+    //   start_frames = null;
+    // };
+    // this.video.addEventListener("play", reset_fps);
+    // this.video.addEventListener("seeked", reset_fps);
 
     // Set canvas dimensions
     this.video.addEventListener("loadedmetadata", () => {

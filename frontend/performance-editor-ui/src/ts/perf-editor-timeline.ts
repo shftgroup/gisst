@@ -1,10 +1,12 @@
 import html from "../html/perf-editor-timeline.html?raw";
 import { PerformanceEditorElement } from "./perf-editor-element";
 import { PerformanceEditorSegment } from "./perf-editor-segment";
+import { format_timestamp } from "./utils";
 
 declare global {
   interface HTMLElementEventMap {
     "performance-editor-timeline-seek": PerformanceEditorTimelineSeekEvent;
+    "performance-editor-timeline-segment-duration-update": PerformanceEditorTimelineSegmentDurationUpdateEvent;
   }
 }
 
@@ -21,16 +23,27 @@ class PerformanceEditorTimelineSeekEvent extends Event {
   }
 }
 
+class PerformanceEditorTimelineSegmentDurationUpdateEvent extends Event {
+  constructor(public readonly segment_duration: number) {
+    super("performance-editor-timeline-segment-duration-update", {
+      bubbles: true,
+      composed: true,
+    });
+  }
+}
+
 export class PerformanceEditorTimeline extends PerformanceEditorElement {
   private timeline: HTMLElement;
   private playhead: HTMLElement;
   private _playhead_pos = 0;
+  // @ts-expect-error: will be used when we handle many segments
   private segments: PerformanceEditorSegment[];
+  private _selected_segment: PerformanceEditorSegment;
   private _playback_timestamp: HTMLElement;
   private _duration_timestamp: HTMLElement;
   private timestamp_in: HTMLElement;
   private timestamp_out: HTMLElement;
-  private _duration!: number;
+  private _duration: number = 0;
 
   constructor() {
     super(html);
@@ -38,12 +51,11 @@ export class PerformanceEditorTimeline extends PerformanceEditorElement {
     this.timeline = this.shadow.querySelector<HTMLElement>("#timeline-bar")!;
     this.playhead =
       this.shadow.querySelector<HTMLElement>("#timeline-playhead")!;
-    this.playhead_pos = 0;
 
     // TODO: Remove hardcoded segment
-    const segment = new PerformanceEditorSegment();
-    this.segments = [segment];
-    this.timeline.appendChild(this.segments[0]);
+    this._selected_segment = new PerformanceEditorSegment();
+    this.segments = [this._selected_segment];
+    this.timeline.appendChild(this._selected_segment);
 
     this._playback_timestamp = this.shadow.querySelector<HTMLElement>(
       "#timeline-playback-timestamp",
@@ -57,6 +69,9 @@ export class PerformanceEditorTimeline extends PerformanceEditorElement {
     this.timestamp_out = this.shadow.querySelector<HTMLElement>(
       "#timeline-timestamp-out",
     )!;
+
+    this.playhead_pos = 0;
+    this.duration = 0;
   }
 
   connectedCallback() {
@@ -82,31 +97,13 @@ export class PerformanceEditorTimeline extends PerformanceEditorElement {
 
   set duration(duration: number) {
     this._duration = duration;
-    const timestamp = this.#format_timestamp(duration);
+    const timestamp = format_timestamp(duration);
     this._duration_timestamp.textContent = timestamp;
     this.timestamp_out.textContent = timestamp;
   }
 
   set playback_timestamp(currentTime: number) {
-    this._playback_timestamp.textContent = this.#format_timestamp(currentTime);
-  }
-
-  set_timestamp_in(pos: number) {
-    const seconds = pos * this._duration;
-    this.timestamp_in.textContent = this.#format_timestamp(seconds);
-  }
-
-  set_timestamp_out(pos: number) {
-    const seconds = pos * this._duration;
-    this.timestamp_out.textContent = this.#format_timestamp(seconds);
-  }
-
-  #format_timestamp(seconds: number) {
-    // convert 0-1 position value to seconds, then format to 00:00:00
-    const date = new Date(0);
-    date.setSeconds(Math.round(seconds));
-    const timestamp = date.toISOString().substring(11, 19);
-    return timestamp;
+    this._playback_timestamp.textContent = format_timestamp(currentTime);
   }
 
   move_playhead(e: PointerEvent) {
@@ -129,15 +126,35 @@ export class PerformanceEditorTimeline extends PerformanceEditorElement {
     this.playhead.style.left = `${pos * 100}%`;
   }
 
-  set_segment_in(segment_no: number, segment_in: number) {
-    this.segments[segment_no].setAttribute("in", String(segment_in));
-    this.set_timestamp_in(segment_in);
-    this.set_timestamp_out(this.segments[segment_no].segment_out);
+  set_segment_in(segment_in: number) {
+    this._selected_segment.setAttribute("in", String(segment_in));
+    this.#update_in_out_stamp();
   }
 
-  set_segment_out(segment_no: number, segment_out: number) {
-    this.segments[segment_no].setAttribute("out", String(segment_out));
-    this.set_timestamp_out(segment_out);
-    this.set_timestamp_in(this.segments[segment_no].segment_in);
+  set_segment_out(segment_out: number) {
+    this._selected_segment.setAttribute("out", String(segment_out));
+    this.#update_in_out_stamp();
+  }
+
+  get segment_duration() {
+    const segment_pos =
+      this._selected_segment.segment_out - this._selected_segment.segment_in;
+    const seconds = segment_pos * this._duration;
+    return seconds;
+  }
+
+  #update_in_out_stamp() {
+    this.timestamp_in.textContent = format_timestamp(
+      this._selected_segment.segment_in * this._duration,
+    );
+    this.timestamp_out.textContent = format_timestamp(
+      this._selected_segment.segment_out * this._duration,
+    );
+
+    this.dispatchEvent(
+      new PerformanceEditorTimelineSegmentDurationUpdateEvent(
+        this.segment_duration,
+      ),
+    );
   }
 }

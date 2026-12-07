@@ -44,6 +44,10 @@ video {
   display: none;
 }
 
+[aria-selected="false"] {
+  opacity: 0.32;
+}
+
 /* Grid template for layout of custom elements */
 /* Define grid child sizes here instead of in individual children */
 .gisst-Performance-editor-body {
@@ -333,8 +337,4 @@ performance-editor-timeline {
   transform: translate(-50%, -50%);
   box-sizing: border-box;
   z-index: 10;
-}
-
-#timeline-playhead:active {
-  border: 4px solid var(--gisst-dark-theme-secondary);
 }

@@ -5,6 +5,7 @@ import {
   set_button_icon,
 } from "./perf-editor-element";
 import { Replay, Work } from "./perf-editor-layout";
+import { format_timestamp } from "./utils";
 
 declare global {
   interface HTMLElementEventMap {
@@ -30,6 +31,7 @@ export class PerformanceEditorSidebar extends PerformanceEditorElement {
   private game_platform_span: HTMLSpanElement;
   private game_version_span: HTMLSpanElement;
   private export_button: HTMLButtonElement;
+  private _segment_duration: HTMLElement;
 
   constructor() {
     super(html);
@@ -55,6 +57,9 @@ export class PerformanceEditorSidebar extends PerformanceEditorElement {
     )!;
     this.export_button = this.shadow.querySelector(
       "#perf-editor-sidebar-export",
+    )!;
+    this._segment_duration = this.shadow.querySelector(
+      "#perf-editor-sidebar-segment-duration",
     )!;
 
     // Sidebar tabbing - Subject to change/cleaning up
@@ -143,6 +148,10 @@ export class PerformanceEditorSidebar extends PerformanceEditorElement {
 
   set game_version(version: string) {
     this.game_version_span.textContent = version;
+  }
+
+  set segment_duration(seconds: number) {
+    this._segment_duration.textContent = format_timestamp(seconds);
   }
 
   update_original_replay(replay: Replay) {
