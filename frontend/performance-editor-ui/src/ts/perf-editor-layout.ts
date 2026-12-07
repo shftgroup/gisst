@@ -240,6 +240,9 @@ export class PerformanceEditorLayout extends PerformanceEditorElement {
       return;
     }
 
+    const export_card = this.sidebar.create_progress_card();
+    export_card.title = this.#trim_request.name;
+
     alert(
       `POST /replay/${this._replay.replay_id}/trim\n\n${JSON.stringify(this.#trim_request, null, 2)}`,
     );

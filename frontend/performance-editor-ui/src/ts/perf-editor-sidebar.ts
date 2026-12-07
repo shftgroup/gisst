@@ -4,6 +4,7 @@ import {
   PerformanceEditorElement,
   set_button_icon,
 } from "./perf-editor-element";
+import { PerformanceEditorExportCard } from "./perf-editor-export-card";
 import { Replay, Work } from "./perf-editor-layout";
 import { format_timestamp } from "./utils";
 
@@ -31,6 +32,7 @@ export class PerformanceEditorSidebar extends PerformanceEditorElement {
   private game_platform_span: HTMLSpanElement;
   private game_version_span: HTMLSpanElement;
   private export_button: HTMLButtonElement;
+  private progress_list: HTMLOListElement;
   private _segment_duration: HTMLElement;
 
   constructor() {
@@ -58,11 +60,13 @@ export class PerformanceEditorSidebar extends PerformanceEditorElement {
     this.export_button = this.shadow.querySelector(
       "#perf-editor-sidebar-export",
     )!;
+    this.progress_list = this.shadow.querySelector(
+      "#perf-editor-sidebar-progress-list",
+    )!;
     this._segment_duration = this.shadow.querySelector(
       "#perf-editor-sidebar-segment-duration",
     )!;
 
-    // Sidebar tabbing - Subject to change/cleaning up
     const tabs_container = this.shadow.querySelector(
       ".gisst-Performance-editor-tabs",
     );
@@ -186,5 +190,19 @@ export class PerformanceEditorSidebar extends PerformanceEditorElement {
       panel.hidden = true;
     }
     target_tab_panel!.hidden = false;
+  }
+
+  create_progress_card() {
+    const new_progress_item = document.createElement("li");
+    new_progress_item.classList.add(
+      "gisst-Performance-editor-sidebar-progress-item",
+    );
+
+    const progress_card = new PerformanceEditorExportCard();
+    new_progress_item.appendChild(progress_card);
+
+    this.progress_list.appendChild(new_progress_item);
+
+    return progress_card;
   }
 }
