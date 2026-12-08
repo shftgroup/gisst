@@ -47,8 +47,9 @@ export class PerformanceEditorPlayer extends PerformanceEditorElement {
   static observedAttributes = ["src"];
   private video: HTMLVideoElement;
   private canvas: HTMLCanvasElement;
-  private seek_distance = 15;
+  private seek_distance = 5;
   private is_playing = false;
+  private _was_playing = false;
 
   constructor() {
     super(html);
@@ -167,5 +168,13 @@ export class PerformanceEditorPlayer extends PerformanceEditorElement {
 
   get playing() {
     return this.is_playing;
+  }
+
+  set was_playing(playing: boolean) {
+    this._was_playing = playing;
+  }
+
+  get was_playing() {
+    return this._was_playing;
   }
 }

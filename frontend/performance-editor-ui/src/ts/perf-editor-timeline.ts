@@ -7,6 +7,8 @@ declare global {
   interface HTMLElementEventMap {
     "performance-editor-timeline-seek": PerformanceEditorTimelineSeekEvent;
     "performance-editor-timeline-segment-duration-update": PerformanceEditorTimelineSegmentDurationUpdateEvent;
+    "performance-editor-timeline-drag": PerformanceEditorTimelineDragEvent;
+    "performance-editor-timeline-release": PerformanceEditorTimelineReleaseEvent;
   }
 }
 
@@ -32,6 +34,24 @@ class PerformanceEditorTimelineSegmentDurationUpdateEvent extends Event {
   }
 }
 
+class PerformanceEditorTimelineDragEvent extends Event {
+  constructor() {
+    super("performance-editor-timeline-drag", {
+      bubbles: true,
+      composed: true,
+    });
+  }
+}
+
+class PerformanceEditorTimelineReleaseEvent extends Event {
+  constructor() {
+    super("performance-editor-timeline-release", {
+      bubbles: true,
+      composed: true,
+    });
+  }
+}
+
 export class PerformanceEditorTimeline extends PerformanceEditorElement {
   private timeline: HTMLElement;
   private playhead: HTMLElement;
@@ -48,7 +68,7 @@ export class PerformanceEditorTimeline extends PerformanceEditorElement {
   constructor() {
     super(html);
 
-    this.timeline = this.shadow.querySelector<HTMLElement>("#timeline-bar")!;
+    this.timeline = this.shadow.querySelector<HTMLElement>("#timeline-track")!;
     this.playhead =
       this.shadow.querySelector<HTMLElement>("#timeline-playhead")!;
 
@@ -81,6 +101,7 @@ export class PerformanceEditorTimeline extends PerformanceEditorElement {
       this.playhead.setPointerCapture(e.pointerId);
       this.move_playhead(e);
       grabbing = true;
+      this.dispatchEvent(new PerformanceEditorTimelineDragEvent());
     });
 
     this.playhead.addEventListener("pointermove", (e) => {
@@ -92,6 +113,7 @@ export class PerformanceEditorTimeline extends PerformanceEditorElement {
     this.playhead.addEventListener("pointerup", (e) => {
       this.playhead.releasePointerCapture(e.pointerId);
       grabbing = false;
+      this.dispatchEvent(new PerformanceEditorTimelineReleaseEvent());
     });
   }
 

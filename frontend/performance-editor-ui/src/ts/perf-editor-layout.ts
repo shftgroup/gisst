@@ -118,6 +118,22 @@ export class PerformanceEditorLayout extends PerformanceEditorElement {
       void this.player.seek_to(e.playhead_pos);
     });
 
+    this.addEventListener("performance-editor-timeline-drag", () => {
+      // pause video if it was unpaused before a drag event
+      console.log("drag");
+      this.player.was_playing = this.player.playing;
+      if (this.player.was_playing) {
+        this.player.pause();
+      }
+    });
+    this.addEventListener("performance-editor-timeline-release", () => {
+      console.log("release");
+      if (this.player.was_playing) {
+        this.player.was_playing = false;
+        void this.player.play();
+      }
+    });
+
     // Sidebar
     this.addEventListener(
       "performance-editor-timeline-segment-duration-update",

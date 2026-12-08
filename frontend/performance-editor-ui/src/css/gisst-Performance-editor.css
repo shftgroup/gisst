@@ -3,6 +3,7 @@ performance-editor-layout {
   display: grid;
   min-width: 100%;
   min-height: 100%;
+  margin: 0;
   background-color: light-dark(
     var(--gisst-light-theme-bg),
     var(--gisst-dark-theme-bg)
@@ -113,7 +114,7 @@ video {
     "header      header"
     "player      sidebar"
     "timeline    timeline";
-  grid-template-rows: 100px minmax(0, 1fr) minmax(0, 250px);
+  grid-template-rows: 64px minmax(0, 1fr) minmax(0, 250px);
   grid-template-columns: minmax(0, 1fr) minmax(0, 350px);
 }
 
@@ -148,7 +149,7 @@ performance-editor-player {
       rgba(var(--gisst-dark-theme-border))
     ); */
   background-color: black;
-  margin: 0.5rem;
+  margin-top: 0.5rem;
   aspect-ratio: 1 / 1;
   min-width: 0;
   max-width: 100%;
@@ -176,14 +177,24 @@ performance-editor-controls {
 
 .gisst-Performance-editor-control-buttons {
   display: flex;
-  flex: 1.5;
+  flex-direction: row;
+  /* flex: 1.5; */
   justify-content: center;
+  align-items: center;
   gap: 8px;
 }
 
 .gisst-Performance-editor-control-buttons > button {
+  height: 38px;
+  min-width: 48px;
   margin: 0;
   padding: 8px;
+}
+
+#perf-editor-control-play-pause {
+  height: 40px;
+  min-width: 60px;
+  border-radius: 100px;
 }
 
 .gisst-Performance-editor-in > svg {
@@ -225,6 +236,7 @@ performance-editor-sidebar {
   flex-direction: column;
   padding: 1rem;
   margin: 0.5rem 0;
+  box-sizing: border-box;
 }
 
 @media (max-width: 800px) {
@@ -316,7 +328,7 @@ performance-editor-timeline {
   display: grid;
   grid-template-areas: "timestamps  spacer";
   grid-template-columns: minmax(0, 1fr) minmax(0, 350px);
-  margin: 0.5rem;
+  padding: 0.2rem;
 }
 
 .gisst-Performance-editor-timestamps-container {
@@ -349,26 +361,35 @@ performance-editor-timeline {
   padding: 0.5rem 1rem;
 }
 .gisst-Performance-editor-timeline-segment {
-  border: 2px solid rgb(230, 170, 80);
-  background-color: rgba(230, 170, 80, 0.25);
+  border: 2px solid rgba(230, 170, 80, 0.575);
+  border-radius: 12px;
+  background-color: rgba(230, 170, 80, 0.164);
   position: absolute;
+  z-index: 9;
   top: 50%;
   min-height: 80px;
   transform: translateY(-50%);
   box-sizing: border-box;
 }
 
-#timeline-bar {
+#timeline-track {
+  display: flex;
   position: relative;
   background-color: light-dark(
     rgb(var(--gisst-light-theme-border)),
     var(--gisst-dark-theme-bg)
   );
   min-height: 100px;
+  width: 100%;
+  border-inline: 4px solid
+    light-dark(
+      rgba(var(--gisst-light-theme-border)),
+      rgba(var(--gisst-dark-theme-border), 0.5)
+    );
 }
 
 /* timeline dashed line */
-#timeline-bar::after {
+#timeline-track::after {
   content: "";
   display: block;
   width: 100%;
@@ -390,4 +411,18 @@ performance-editor-timeline {
   transform: translate(-50%, -50%);
   box-sizing: border-box;
   z-index: 10;
+}
+
+.gisst-Performance-editor-timeline-bar {
+  display: flex;
+  flex-direction: row;
+  max-width: 100%;
+}
+
+.gisst-Performance-editor-timeline-end {
+  min-width: 12px;
+  background-color: light-dark(
+    rgb(var(--gisst-light-theme-border)),
+    var(--gisst-dark-theme-bg)
+  );
 }
