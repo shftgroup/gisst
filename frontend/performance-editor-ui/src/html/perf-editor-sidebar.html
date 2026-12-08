@@ -7,7 +7,7 @@
     aria-label="editor-sidebar"
   >
     <button
-      class="gisst-Performance-editor-sidebar-tab-btn"
+      class="gisst-Performance-editor-sidebar-tab-btn gisst-Performance-editor-btn"
       role="tab"
       aria-selected="true"
       aria-controls="sidebar-panel-1"
@@ -17,7 +17,7 @@
       Details
     </button>
     <button
-      class="gisst-Performance-editor-sidebar-tab-btn"
+      class="gisst-Performance-editor-sidebar-tab-btn gisst-Performance-editor-btn"
       role="tab"
       aria-selected="false"
       aria-controls="sidebar-panel-2"
@@ -35,19 +35,15 @@
       aria-labelledby="sidebar-tab-1"
     >
       <div class="gisst-Performance-editor-sidebar-more-info">
-        <span>Original Name:</span>
+        <h4>Original Name:</h4>
         <span id="perf-editor-sidebar-original-name">...</span>
-        <br />
-        <span>Original Description:</span>
+        <h4>Original Description:</h4>
         <span id="perf-editor-sidebar-original-description">...</span>
-        <br />
-        <span>Game Name:</span>
+        <h4>Game Name:</h4>
         <span id="perf-editor-sidebar-game-name">...</span>
-        <br />
-        <span>Game Platform:</span>
+        <h4>Game Platform:</h4>
         <span id="perf-editor-sidebar-game-platform">...</span>
-        <br />
-        <span>Game Version:</span>
+        <h4>Game Version:</h4>
         <span id="perf-editor-sidebar-game-version">...</span>
       </div>
     </div>
@@ -67,8 +63,8 @@
       </div>
 
       <div class="gisst-Performance-editor-sidebar-info">
-        <p>Duration:</p>
-        <p id="perf-editor-sidebar-segment-duration">00:00:00</p>
+        <h4>Duration:</h4>
+        <span id="perf-editor-sidebar-segment-duration">00:00:00</span>
         <!-- <p>1000 frames</p> -->
       </div>
 
@@ -76,7 +72,7 @@
         <button
           type="button"
           id="perf-editor-sidebar-export"
-          class="gisst-Performance-editor-sidebar-export-btn"
+          class="gisst-Performance-editor-sidebar-export-btn gisst-Performance-editor-btn"
           title="Export"
           aria-label="Export"
         ></button>

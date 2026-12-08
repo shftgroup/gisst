@@ -30,8 +30,70 @@ p {
   padding: 0;
 }
 
+h4 {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
 button {
   padding: 8px;
+}
+
+.gisst-Performance-editor-btn {
+  padding: 0.5rem 1rem;
+  margin: 0 0.25rem;
+  background-color: light-dark(
+    var(--gisst-light-theme-primary),
+    var(--gisst-dark-theme-primary)
+  );
+  color: white;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-weight: 500;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transition: all 0.3s ease;
+  font-size: 0.875rem;
+  position: relative;
+  overflow: hidden;
+  gap: 0.5rem;
+}
+
+.gisst-Performance-editor-btn::before {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: -100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.2),
+    transparent
+  );
+  transition: 0.5s;
+}
+
+.gisst-Performance-editor-btn:hover {
+  background-color: light-dark(
+    var(--gisst-light-theme-primary-dark),
+    var(--gisst-dark-theme-primary-dark)
+  );
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px
+    light-dark(
+      rgba(var(--gisst-light-theme-particle-rgb-a), 0.3),
+      rgba(var(--gisst-dark-theme-particle-rgb-a), 0.3)
+    );
+}
+
+.gisst-Performance-editor-btn:hover::before {
+  left: 100%;
 }
 
 video {
@@ -120,13 +182,8 @@ performance-editor-controls {
 }
 
 .gisst-Performance-editor-control-buttons > button {
-  background-color: light-dark(
-    var(--gisst-light-theme-primary),
-    var(--gisst-dark-theme-primary)
-  );
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
+  margin: 0;
+  padding: 8px;
 }
 
 .gisst-Performance-editor-in > svg {
@@ -190,88 +247,40 @@ performance-editor-sidebar {
 }
 
 .gisst-Performance-editor-sidebar-tab-btn {
-  padding: 0.5rem 1rem;
-  margin: 0 0.25rem;
   flex: 1;
-  background-color: light-dark(
-    var(--gisst-light-theme-primary),
-    var(--gisst-dark-theme-primary)
-  );
-  color: white;
-  border-radius: 6px;
-  border: none;
-  cursor: pointer;
-  font-weight: 500;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  transition: all 0.3s ease;
-  font-size: 0.875rem;
-  position: relative;
-  overflow: hidden;
-  gap: 0.5rem;
-}
-
-.gisst-Performance-editor-sidebar-tab-btn::before {
-  content: "";
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  top: 0;
-  left: -100%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 255, 255, 0.2),
-    transparent
-  );
-  transition: 0.5s;
-}
-
-.gisst-Performance-editor-sidebar-tab-btn:hover {
-  background-color: light-dark(
-    var(--gisst-light-theme-primary-dark),
-    var(--gisst-dark-theme-primary-dark)
-  );
-  transform: translateY(-1px);
-  box-shadow: 0 2px 4px
-    light-dark(
-      rgba(var(--gisst-light-theme-particle-rgb-a), 0.3),
-      rgba(var(--gisst-dark-theme-particle-rgb-a), 0.3)
-    );
-}
-
-.gisst-Performance-editor-sidebar-tab-btn:hover::before {
-  left: 100%;
-}
-
-.gisst-Performance-editor-sidebar-form > label,
-input {
-  display: block;
 }
 
 .gisst-Performance-editor-sidebar-more-info > span {
   display: block;
+  margin-bottom: 1rem;
+}
+
+.gisst-Performance-editor-sidebar-form > label {
+  display: block;
+  font-weight: bold;
+}
+
+.gisst-Performance-editor-sidebar-form > input {
+  display: block;
+  margin-bottom: 1rem;
+}
+
+.gisst-Performance-editor-sidebar-info > span {
+  display: block;
+  margin-bottom: 1rem;
 }
 
 .gisst-Performance-editor-sidebar-bottom {
   display: flex;
-  justify-content: flex-end;
 }
 
 .gisst-Performance-editor-sidebar-export-btn {
-  background-color: light-dark(
-    var(--gisst-light-theme-primary),
-    var(--gisst-dark-theme-primary)
-  );
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
+  flex: 1;
 }
 
 .gisst-Performance-editor-export {
+  width: 1.5em;
+  height: auto;
   color: white;
 }
 
