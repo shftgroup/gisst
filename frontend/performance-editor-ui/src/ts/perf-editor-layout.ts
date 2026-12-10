@@ -62,30 +62,24 @@ export class PerformanceEditorLayout extends PerformanceEditorElement {
     // Control Bar
     this.addEventListener("performance-editor-controls-mark-in", () => {
       this.timeline.set_segment_in(this.timeline.playhead_pos);
-      console.log("Mark In!!!");
     });
 
     this.addEventListener("performance-editor-controls-mark-out", () => {
       this.timeline.set_segment_out(this.timeline.playhead_pos);
-      console.log("Mark Out!!!");
     });
 
     this.addEventListener("performance-editor-controls-seek-back", () => {
       this.player.seek_back();
-      console.log("Seek Back!!!");
     });
 
     this.addEventListener("performance-editor-controls-seek-forward", () => {
       void this.player.seek_forward();
-      console.log("Seek Forward!!!");
     });
 
     this.addEventListener("performance-editor-controls-seek-start", () => {
-      console.log("seek start");
       void this.player.seek_to(0);
     });
 
-    // help me
     this.addEventListener("performance-editor-controls-seek-end", () => {
       void this.player.seek_to(1);
     });
@@ -100,15 +94,21 @@ export class PerformanceEditorLayout extends PerformanceEditorElement {
       }
     });
 
+    this.addEventListener("performance-editor-controls-mute", () => {
+      this.player.toggle_mute();
+      console.log("muted: ", this.player.muted);
+    });
+
+    this.addEventListener("performance-editor-controls-volume", (e) => {
+      this.player.volume = e.volume;
+    });
+
     this.addEventListener("performance-editor-player-time-update", (ev) => {
-      // console.log(e.detail.currentTime());
       this.timeline.playhead_pos = ev.progress;
       this.timeline.playback_timestamp = ev.current_time;
     });
 
     this.addEventListener("performance-editor-player-ended", () => {
-      console.log("ended");
-      console.log(this.player.playing);
       this.controls.update_play_btn(this.player.playing);
     });
 
@@ -120,14 +120,12 @@ export class PerformanceEditorLayout extends PerformanceEditorElement {
 
     this.addEventListener("performance-editor-timeline-drag", () => {
       // pause video if it was unpaused before a drag event
-      console.log("drag");
       this.player.was_playing = this.player.playing;
       if (this.player.was_playing) {
         this.player.pause();
       }
     });
     this.addEventListener("performance-editor-timeline-release", () => {
-      console.log("release");
       if (this.player.was_playing) {
         this.player.was_playing = false;
         void this.player.play();

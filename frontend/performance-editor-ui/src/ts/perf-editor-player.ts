@@ -61,16 +61,6 @@ export class PerformanceEditorPlayer extends PerformanceEditorElement {
   connectedCallback() {
     // get video fps and frame count
     const context = this.canvas.getContext("2d");
-    // const fps = this.shadow.querySelector<HTMLElement>("#fps-info")!;
-    // const frame_info = this.shadow.querySelector<HTMLElement>("#frame-info")!;
-    // let start_time = 0;
-    // let start_frames: number | null;
-
-    // const reset_fps = () => {
-    //   start_frames = null;
-    // };
-    // this.video.addEventListener("play", reset_fps);
-    // this.video.addEventListener("seeked", reset_fps);
 
     // Set canvas dimensions
     this.video.addEventListener("loadedmetadata", () => {
@@ -95,15 +85,6 @@ export class PerformanceEditorPlayer extends PerformanceEditorElement {
         this.canvas.height,
       );
 
-      // if (start_frames === null) {
-      //   start_frames = metadata.presentedFrames;
-      //   start_time = metadata.mediaTime;
-      // } else {
-      // const frames = metadata.presentedFrames - start_frames;
-      // const seconds = metadata.mediaTime - start_time;
-      // fps.innerText = (seconds > 0 ? frames / seconds : 0).toString();
-      // }
-
       this.dispatchEvent(
         new PerformanceEditorPlayerTimeUpdateEvent(
           metadata.mediaTime,
@@ -111,7 +92,6 @@ export class PerformanceEditorPlayer extends PerformanceEditorElement {
         ),
       );
 
-      // frame_info.innerText = metadata.presentedFrames.toString();
       this.video.requestVideoFrameCallback(update_canvas);
     };
     this.video.requestVideoFrameCallback(update_canvas);
@@ -160,6 +140,20 @@ export class PerformanceEditorPlayer extends PerformanceEditorElement {
 
   seek_back() {
     this.video.currentTime -= this.seek_distance;
+  }
+
+  // audio controls
+  toggle_mute() {
+    this.video.muted = !this.video.muted;
+  }
+
+  get muted() {
+    return this.video.muted;
+  }
+
+  set volume(volume: number) {
+    this.video.volume = volume;
+    console.log("volume:  ", this.video.volume);
   }
 
   get current_time() {

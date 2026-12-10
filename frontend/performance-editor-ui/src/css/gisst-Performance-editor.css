@@ -143,11 +143,6 @@ video {
 }
 
 performance-editor-player {
-  /* border: 1px solid
-    light-dark(
-      rgba(var(--gisst-light-theme-border)),
-      rgba(var(--gisst-dark-theme-border))
-    ); */
   background-color: black;
   margin-top: 0.5rem;
   aspect-ratio: 1 / 1;
@@ -164,31 +159,42 @@ performance-editor-player {
 }
 
 performance-editor-controls {
+  box-sizing: border-box;
   display: flex;
-  flex-wrap: nowrap;
-  min-height: 64px;
-  min-width: 420px;
-  align-self: stretch;
+  max-height: 64px;
+  min-width: 100%;
   align-items: center;
-  justify-content: center;
-  padding: 0px 16px;
-  margin-right: 0.5rem;
+  padding: 10px;
 }
 
 .gisst-Performance-editor-control-buttons {
+  flex: 1;
   display: flex;
-  flex-direction: row;
-  /* flex: 1.5; */
   justify-content: center;
-  align-items: center;
   gap: 8px;
 }
 
 .gisst-Performance-editor-control-buttons > button {
-  height: 38px;
   min-width: 48px;
   margin: 0;
   padding: 8px;
+}
+
+/* left and right divs of control bar */
+.gisst-Performance-editor-control-spacerleft,
+.gisst-Performance-editor-control-spacerright {
+  display: flex;
+  flex: 1;
+}
+
+.gisst-Performance-editor-control-spacerright {
+  flex-direction: column;
+  align-self: flex-end;
+  align-items: flex-end;
+}
+.gisst-Performance-editor-control-volume {
+  display: flex;
+  gap: 8px;
 }
 
 #perf-editor-control-play-pause {
