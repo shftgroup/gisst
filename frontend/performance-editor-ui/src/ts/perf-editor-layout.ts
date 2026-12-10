@@ -114,7 +114,6 @@ export class PerformanceEditorLayout extends PerformanceEditorElement {
 
     // Timeline
     this.addEventListener("performance-editor-timeline-seek", (e) => {
-      // console.log("clicked at: ", e.playhead_pos);
       void this.player.seek_to(e.playhead_pos);
     });
 
@@ -136,7 +135,6 @@ export class PerformanceEditorLayout extends PerformanceEditorElement {
     this.addEventListener(
       "performance-editor-timeline-segment-duration-update",
       (ev) => {
-        console.log("hello hello");
         this.sidebar.segment_duration = ev.segment_duration;
       },
     );
@@ -147,9 +145,9 @@ export class PerformanceEditorLayout extends PerformanceEditorElement {
   }
 
   connectedCallback() {
-    // when ready, pass video duration to controls and timeline
+    // when ready, display video duration on the timeline
     this.addEventListener("performance-editor-player-loaded", (e) => {
-      this.timeline.duration = e.video_duration;
+      this.timeline.video_duration = e.video_duration;
     });
   }
 

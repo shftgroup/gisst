@@ -4,20 +4,29 @@
     id="time-intervals"
   >
     <div class="gisst-Performance-editor-timestamps-container">
-      <div>
-        <p>in:</p>
-        <p id="timeline-timestamp-in" class="timestamp">00:00:00</p>
+      <div class="gisst-Performance-editor-timestamps-left"></div>
+
+      <div class="gisst-Performance-editor-timestamps-center">
+        <div>
+          <p>in:</p>
+          <p id="timeline-timestamp-in" class="timestamp">00:00:00</p>
+        </div>
+        <div>
+          <p id="timeline-playback-timestamp">00:00:00</p>
+          <p>/</p>
+          <p id="timeline-video-duration">00:00:00</p>
+        </div>
+        <div>
+          <p>out:</p>
+          <p id="timeline-timestamp-out" class="timestamp">00:00:00</p>
+        </div>
       </div>
-      <div>
-        <p id="timeline-playback-timestamp">00:00:00</p>
-        <p>/</p>
-        <p id="timeline-video-duration">00:00:00</p>
-      </div>
-      <div>
-        <p>out:</p>
-        <p id="timeline-timestamp-out" class="timestamp">00:00:00</p>
+      <div class="gisst-Performance-editor-timestamps-right">
+        <p>segment dur.</p>
+        <p id="timeline-segment-duration" class="timestamp">00:00:00</p>
       </div>
     </div>
+    <!-- invisible column under sidebar -->
     <div class="gisst-Performance-editor-timestamp-spacer"></div>
   </div>
 

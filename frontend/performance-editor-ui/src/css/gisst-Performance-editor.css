@@ -317,6 +317,7 @@ performance-editor-timeline {
   );
 }
 
+/* timestamp bar + timeline bar */
 .gisst-Performance-editor-timeline-container {
   min-height: 100px;
   min-width: 100%;
@@ -330,6 +331,7 @@ performance-editor-timeline {
   box-sizing: border-box;
 }
 
+/* row = main area + invisible column */
 .gisst-Performance-editor-timestamp-bar {
   display: grid;
   grid-template-areas: "timestamps  spacer";
@@ -337,14 +339,44 @@ performance-editor-timeline {
   padding: 0.2rem;
 }
 
+/* main timestamp bar */
 .gisst-Performance-editor-timestamps-container {
   grid-area: timestamps;
+  display: flex;
+  min-width: 100%;
+  align-items: center;
+  gap: 4rem;
+}
+
+.gisst-Performance-editor-timestamps-center,
+.gisst-Performance-editor-timestamps-center > * {
   display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: center;
+}
+
+.gisst-Performance-editor-timestamps-center {
   flex: 1;
-  gap: 4rem;
+}
+
+.gisst-Performance-editor-timestamps-left,
+.gisst-Performance-editor-timestamps-right {
+  display: flex;
+  flex: 1;
+  align-items: center;
+}
+
+.gisst-Performance-editor-timestamps-right {
+  justify-content: flex-end;
+}
+
+.timestamp {
+  background-color: light-dark(
+    rgb(var(--gisst-light-theme-border)),
+    var(--gisst-dark-theme-bg)
+  );
+  padding: 0.5rem 1rem;
 }
 
 .gisst-Performance-editor-timestamp-spacer {
@@ -352,20 +384,6 @@ performance-editor-timeline {
   min-width: 350px;
 }
 
-.gisst-Performance-editor-timestamps-container > * {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-}
-
-.timestamp {
-  /* background-color: black; */
-  background-color: light-dark(
-    rgb(var(--gisst-light-theme-border)),
-    var(--gisst-dark-theme-bg)
-  );
-  padding: 0.5rem 1rem;
-}
 .gisst-Performance-editor-timeline-segment {
   border: 2px solid rgba(230, 170, 80, 0.575);
   border-radius: 12px;
