@@ -126,21 +126,21 @@ export class PerformanceEditorPlayer extends PerformanceEditorElement {
     this.is_playing = false;
   }
 
-  seek_end() {
+  async seek_end() {
     this.video.currentTime = this.video.duration - 0.001;
     // We need this so it actually reaches the end
-    this.video.play();
+    await this.video.play();
     this.is_playing = false;
   }
 
-  seek_to(playhead_pos: number) {
-    if (playhead_pos === 1) this.seek_end();
+  async seek_to(playhead_pos: number) {
+    if (playhead_pos === 1) await this.seek_end();
     else this.video.currentTime = playhead_pos * this.video.duration;
   }
 
-  seek_forward() {
+  async seek_forward() {
     if (this.video.currentTime + this.seek_distance >= this.video.duration)
-      this.seek_end();
+      await this.seek_end();
     else this.video.currentTime += this.seek_distance;
   }
 

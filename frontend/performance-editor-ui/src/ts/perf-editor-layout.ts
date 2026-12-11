@@ -76,18 +76,18 @@ export class PerformanceEditorLayout extends PerformanceEditorElement {
     });
 
     this.addEventListener("performance-editor-controls-seek-forward", () => {
-      this.player.seek_forward();
+      void this.player.seek_forward();
       console.log("Seek Forward!!!");
     });
 
     this.addEventListener("performance-editor-controls-seek-start", () => {
       console.log("seek start");
-      this.player.seek_to(0);
+      void this.player.seek_to(0);
     });
 
     // help me
     this.addEventListener("performance-editor-controls-seek-end", () => {
-      this.player.seek_to(1);
+      void this.player.seek_to(1);
     });
 
     this.addEventListener("performance-editor-controls-play-pause", () => {
@@ -115,7 +115,7 @@ export class PerformanceEditorLayout extends PerformanceEditorElement {
     // Timeline
     this.addEventListener("performance-editor-timeline-seek", (e) => {
       // console.log("clicked at: ", e.playhead_pos);
-      this.player.seek_to(e.playhead_pos);
+      void this.player.seek_to(e.playhead_pos);
     });
 
     this.addEventListener("performance-editor-sidebar-export", () => {
