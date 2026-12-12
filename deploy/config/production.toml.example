@@ -1,0 +1,22 @@
+[database]
+database_url = "postgresql://gisst:<POSTGRES_PASSWORD>@gisst_db/gisst"
+
+[http]
+dev_ssl = false
+base_url = "https://gisst.example.com"
+
+[search]
+meili_url = "http://gisst_meili:7700"
+meili_external_url = "https://gisst.example.com/search"
+meili_api_key = ""
+meili_search_key = ""
+
+[auth]
+google_client_id = ""
+google_client_secret = ""
+user_whitelist = ["gisst@example.com"]
+
+# These correspond to paths in the container, so likely don't want to change these
+[storage]
+root_folder_path = "/app/backend/data/storage"
+temp_folder_path = "/app/backend/data/tmp"
