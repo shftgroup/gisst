@@ -115,10 +115,10 @@ export class PerformanceEditorPlayer extends PerformanceEditorElement {
 
   attributeChangedCallback(
     name: string,
-    _old_value: string,
-    new_value: string,
+    _old_value: string | null,
+    new_value: string | null,
   ) {
-    if (name === "src") this.src = new_value;
+    if (name === "src") this.video.src = new_value ?? "";
   }
 
   pause() {
@@ -150,13 +150,5 @@ export class PerformanceEditorPlayer extends PerformanceEditorElement {
 
   get playing() {
     return this.is_playing;
-  }
-
-  get src() {
-    return this.video.src;
-  }
-
-  set src(src: string) {
-    this.video.src = src;
   }
 }
