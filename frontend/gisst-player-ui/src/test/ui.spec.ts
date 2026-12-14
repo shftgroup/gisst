@@ -93,3 +93,62 @@ test.describe("Zoom Buttons", () => {
     });
   }
 });
+
+test("Test Edit Textbox", async ({ page }) => {
+  await page.goto("/");
+  //make a state to edit things on
+  await page.getByRole("button", { name: "Save State" }).click();
+  //look at where the saves are on the screen
+  await page.locator("#gisst-states-tab").click();
+  //get the list
+  const gisstStatesList = page.locator("#gisst-states-list");
+  //get state card-title
+  const latestState = gisstStatesList.locator("div.card-list-object").first();
+  //set up new name
+  const newName = "the name has been changed!";
+  //click edit button
+  await latestState.locator("button.edit-button").click();
+  // find input box
+  const stateNameInput = latestState.locator('input[name$="_state_name"]');
+  await expect(stateNameInput).toBeVisible();
+  // change the name
+  await stateNameInput.fill(newName);
+  // hit a button so it knows something changes
+  await stateNameInput.press("Tab");
+  // click
+  await latestState.locator("button.edit-button").click();
+  // did it change
+  await expect(latestState.locator("h5.card-title")).toHaveText(newName);
+});
+
+/*test("Test Edit Textbox Blank", async ({page}) => {
+   await page.goto("/");
+   //make a state to edit things on
+   await page.getByRole("button", { name: "Save State" }).click();
+   //look at where the saves are on the screen
+   await page.locator('#gisst-states-tab').click(); 
+   //get the list
+   const gisstStatesList = page.locator("#gisst-states-list");
+   //get state card-title
+   const latestState = gisstStatesList.locator("div.card-list-object").first();
+   const title = latestState.locator("h5.card-title");
+
+   const oldName = (await title.textContent()) || "";
+   const newName = " ";
+   await latestState.locator("button.edit-button").click();
+  
+   // find input box
+   const stateNameInput = latestState.locator('input[name$="_state_name"]');
+   await expect(stateNameInput).toBeVisible();
+    // change the name
+    await stateNameInput.fill(newName);
+
+    // hit a button so it knows something changes
+    await stateNameInput.press("Tab");
+
+    // click
+    await latestState.locator("button.edit-button").click();
+
+    // did it change
+    await expect(latestState.locator("h5.card-title")).toHaveText(oldName);
+ });*/
