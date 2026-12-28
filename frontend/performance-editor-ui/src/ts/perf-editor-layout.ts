@@ -2,6 +2,7 @@ import html from "../html/perf-editor-layout.html?raw";
 import { PerformanceEditorControls } from "./perf-editor-controls";
 import { PerformanceEditorElement } from "./perf-editor-element";
 import { PerformanceEditorPlayer } from "./perf-editor-player";
+import { PerformanceEditorTimeline } from "./perf-editor-timeline";
 import { PerformanceEditorSidebar } from "./perf-editor-sidebar";
 
 export interface Replay {
@@ -47,6 +48,7 @@ export class PerformanceEditorLayout extends PerformanceEditorElement {
   private _work?: Work;
   private player: PerformanceEditorPlayer;
   private controls: PerformanceEditorControls;
+  private timeline: PerformanceEditorTimeline;
   private sidebar: PerformanceEditorSidebar;
 
   constructor() {
@@ -54,11 +56,18 @@ export class PerformanceEditorLayout extends PerformanceEditorElement {
 
     this.player = this.shadow.querySelector("performance-editor-player")!;
     this.controls = this.shadow.querySelector("performance-editor-controls")!;
+    this.timeline = this.shadow.querySelector("performance-editor-timeline")!;
     this.sidebar = this.shadow.querySelector("performance-editor-sidebar")!;
 
     // Control Bar
     this.addEventListener("performance-editor-controls-mark-in", () => {
+      this.timeline.set_segment_in(0, this.timeline.playhead_pos);
       console.log("Mark In!!!");
+    });
+
+    this.addEventListener("performance-editor-controls-mark-out", () => {
+      this.timeline.set_segment_out(0, this.timeline.playhead_pos);
+      console.log("Mark Out!!!");
     });
 
     this.addEventListener("performance-editor-controls-seek-back", () => {
@@ -66,27 +75,47 @@ export class PerformanceEditorLayout extends PerformanceEditorElement {
       console.log("Seek Back!!!");
     });
 
-    this.addEventListener("performance-editor-controls-play-pause", (ev) => {
-      if (ev.playing) {
-        void this.player.play();
-      } else {
-        this.player.pause();
-      }
-      console.log(ev.playing ? "Playing!!!" : "Paused!!!");
-    });
-
     this.addEventListener("performance-editor-controls-seek-forward", () => {
-      this.player.seek_forward();
+      void this.player.seek_forward();
       console.log("Seek Forward!!!");
     });
 
-    this.addEventListener("performance-editor-controls-mark-out", () => {
-      console.log("Mark Out!!!");
+    this.addEventListener("performance-editor-controls-seek-start", () => {
+      console.log("seek start");
+      void this.player.seek_to(0);
+    });
+
+    // help me
+    this.addEventListener("performance-editor-controls-seek-end", () => {
+      void this.player.seek_to(1);
+    });
+
+    this.addEventListener("performance-editor-controls-play-pause", () => {
+      if (!this.player.playing) {
+        void this.player.play();
+        this.controls.update_play_btn(true);
+      } else {
+        this.player.pause();
+        this.controls.update_play_btn(false);
+      }
     });
 
     this.addEventListener("performance-editor-player-time-update", (ev) => {
       // console.log(e.detail.currentTime());
       this.controls.update_timestamp(ev.current_time);
+      this.timeline.playhead_pos = ev.progress;
+    });
+
+    this.addEventListener("performance-editor-player-ended", () => {
+      console.log("ended");
+      console.log(this.player.playing);
+      this.controls.update_play_btn(this.player.playing);
+    });
+
+    // Timeline
+    this.addEventListener("performance-editor-timeline-seek", (e) => {
+      // console.log("clicked at: ", e.playhead_pos);
+      void this.player.seek_to(e.playhead_pos);
     });
 
     this.addEventListener("performance-editor-sidebar-export", () => {

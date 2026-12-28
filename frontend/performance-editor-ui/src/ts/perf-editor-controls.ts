@@ -19,6 +19,24 @@ declare global {
   }
 }
 
+class PerformanceEditorControlsSeekStartEvent extends Event {
+  constructor() {
+    super("performance-editor-controls-seek-start", {
+      bubbles: true,
+      composed: true,
+    });
+  }
+}
+
+class PerformanceEditorControlsSeekEndEvent extends Event {
+  constructor() {
+    super("performance-editor-controls-seek-end", {
+      bubbles: true,
+      composed: true,
+    });
+  }
+}
+
 class PerformanceEditorControlsMarkInEvent extends Event {
   constructor() {
     super("performance-editor-controls-mark-in", {
@@ -38,7 +56,7 @@ class PerformanceEditorControlsSeekBackEvent extends Event {
 }
 
 class PerformanceEditorControlsPlayPauseEvent extends Event {
-  constructor(public readonly playing: boolean) {
+  constructor() {
     super("performance-editor-controls-play-pause", {
       bubbles: true,
       composed: true,
@@ -65,17 +83,22 @@ class PerformanceEditorControlsMarkOutEvent extends Event {
 }
 
 export class PerformanceEditorControls extends PerformanceEditorElement {
+  private seek_start_button: HTMLButtonElement;
+  private seek_end_button: HTMLButtonElement;
   private in_button: HTMLButtonElement;
   private seek_back_button: HTMLButtonElement;
   private play_pause_button: HTMLButtonElement;
   private seek_forward_button: HTMLButtonElement;
   private out_button: HTMLButtonElement;
   private timestamp: HTMLElement;
-  private playing_value = false;
 
   constructor() {
     super(html);
 
+    this.seek_start_button = this.shadow.querySelector(
+      "#perf-editor-seek-start",
+    )!;
+    this.seek_end_button = this.shadow.querySelector("#perf-editor-seek-end")!;
     this.in_button = this.shadow.querySelector("#perf-editor-control-in")!;
     this.seek_back_button = this.shadow.querySelector(
       "#perf-editor-control-seek-back",
@@ -97,6 +120,13 @@ export class PerformanceEditorControls extends PerformanceEditorElement {
     set_button_icon(fast_forward_icon_raw, this.seek_forward_button);
     set_button_icon(in_out_icon_raw, this.out_button);
 
+    this.seek_start_button.addEventListener("click", () => {
+      this.dispatchEvent(new PerformanceEditorControlsSeekStartEvent());
+    });
+    this.seek_end_button.addEventListener("click", () => {
+      this.dispatchEvent(new PerformanceEditorControlsSeekEndEvent());
+    });
+
     this.in_button.addEventListener("click", () => {
       this.dispatchEvent(new PerformanceEditorControlsMarkInEvent());
     });
@@ -104,9 +134,8 @@ export class PerformanceEditorControls extends PerformanceEditorElement {
       this.dispatchEvent(new PerformanceEditorControlsSeekBackEvent());
     });
 
-    this.playing = this.playing_value;
     this.play_pause_button.addEventListener("click", () => {
-      this.playing = !this.playing;
+      this.dispatchEvent(new PerformanceEditorControlsPlayPauseEvent());
     });
 
     this.seek_forward_button.addEventListener("click", () => {
@@ -117,24 +146,16 @@ export class PerformanceEditorControls extends PerformanceEditorElement {
     });
   }
 
-  get playing() {
-    return this.playing_value;
-  }
-
-  set playing(value: boolean) {
-    if (!value) {
+  update_play_btn(playing: boolean) {
+    if (!playing) {
       set_button_icon(play_icon_raw, this.play_pause_button);
     } else {
       set_button_icon(pause_icon_raw, this.play_pause_button);
     }
-
-    const old_value = this.playing_value;
-    this.playing_value = value;
-    this.play_pause_button.setAttribute("aria-label", value ? "Pause" : "Play");
-
-    if (value !== old_value) {
-      this.dispatchEvent(new PerformanceEditorControlsPlayPauseEvent(value));
-    }
+    this.play_pause_button.setAttribute(
+      "aria-label",
+      playing ? "Pause" : "Play",
+    );
   }
 
   update_timestamp(currentTime: number) {

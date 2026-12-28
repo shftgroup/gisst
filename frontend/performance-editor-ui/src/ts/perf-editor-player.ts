@@ -7,8 +7,16 @@ declare global {
   }
 }
 
+/**
+ * An event emitted when the player has advanced to a new position.
+ * @property {number} current_time - The current time of the video in seconds (as a double)
+ * @property {number} progress - Fraction of the completion of the video (from 0-1)
+ */
 class PerformanceEditorPlayerTimeUpdateEvent extends Event {
-  constructor(public readonly current_time: number) {
+  constructor(
+    public readonly current_time: number,
+    public readonly progress: number,
+  ) {
     super("performance-editor-player-time-update", {
       bubbles: true,
       composed: true,
@@ -16,10 +24,21 @@ class PerformanceEditorPlayerTimeUpdateEvent extends Event {
   }
 }
 
+class PerformanceEditorPlayerEndedEvent extends Event {
+  constructor() {
+    super("performance-editor-player-ended", {
+      bubbles: true,
+      composed: true,
+    });
+  }
+}
+
 export class PerformanceEditorPlayer extends PerformanceEditorElement {
+  static observedAttributes = ["src"];
   private video: HTMLVideoElement;
   private canvas: HTMLCanvasElement;
   private seek_distance = 15;
+  private is_playing = false;
 
   constructor() {
     super(html);
@@ -29,6 +48,7 @@ export class PerformanceEditorPlayer extends PerformanceEditorElement {
   }
 
   connectedCallback() {
+    // get video fps and frame count
     const context = this.canvas.getContext("2d");
     const fps = this.shadow.querySelector<HTMLElement>("#fps-info")!;
     const frame_info = this.shadow.querySelector<HTMLElement>("#frame-info")!;
@@ -41,7 +61,14 @@ export class PerformanceEditorPlayer extends PerformanceEditorElement {
     this.video.addEventListener("play", reset_fps);
     this.video.addEventListener("seeked", reset_fps);
 
-    // canvas drawing loop
+    // Set canvas dimensions
+    this.video.addEventListener("loadedmetadata", () => {
+      this.canvas.width = this.video.videoWidth;
+      this.canvas.height = this.video.videoHeight;
+      this.is_playing = false;
+    });
+
+    // canvas drawing loop for video frames
     const update_canvas = (
       _now: number,
       metadata: VideoFrameCallbackMetadata,
@@ -64,29 +91,64 @@ export class PerformanceEditorPlayer extends PerformanceEditorElement {
       }
 
       this.dispatchEvent(
-        new PerformanceEditorPlayerTimeUpdateEvent(metadata.mediaTime),
+        new PerformanceEditorPlayerTimeUpdateEvent(
+          metadata.mediaTime,
+          metadata.mediaTime / this.video.duration,
+        ),
       );
 
-      console.log(metadata.mediaTime);
       frame_info.innerText = metadata.presentedFrames.toString();
       this.video.requestVideoFrameCallback(update_canvas);
     };
     this.video.requestVideoFrameCallback(update_canvas);
+
+    this.video.addEventListener("ended", () => {
+      this.is_playing = false;
+      this.dispatchEvent(new PerformanceEditorPlayerEndedEvent());
+    });
   }
 
   async play() {
     await this.video.play();
+    this.is_playing = true;
+  }
+
+  attributeChangedCallback(
+    name: string,
+    _old_value: string | null,
+    new_value: string | null,
+  ) {
+    if (name === "src") this.video.src = new_value ?? "";
   }
 
   pause() {
     this.video.pause();
+    this.is_playing = false;
   }
 
-  seek_forward() {
-    this.video.currentTime += this.seek_distance;
+  async seek_end() {
+    this.video.currentTime = this.video.duration - 0.001;
+    // We need this so it actually reaches the end
+    await this.video.play();
+    this.is_playing = false;
+  }
+
+  async seek_to(playhead_pos: number) {
+    if (playhead_pos === 1) await this.seek_end();
+    else this.video.currentTime = playhead_pos * this.video.duration;
+  }
+
+  async seek_forward() {
+    if (this.video.currentTime + this.seek_distance >= this.video.duration)
+      await this.seek_end();
+    else this.video.currentTime += this.seek_distance;
   }
 
   seek_back() {
     this.video.currentTime -= this.seek_distance;
+  }
+
+  get playing() {
+    return this.is_playing;
   }
 }
