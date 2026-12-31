@@ -5,6 +5,7 @@ import {
   set_button_icon,
 } from "./perf-editor-element";
 import { Replay, Work } from "./perf-editor-layout";
+import { format_timestamp } from "./utils";
 
 declare global {
   interface HTMLElementEventMap {
@@ -30,6 +31,7 @@ export class PerformanceEditorSidebar extends PerformanceEditorElement {
   private game_platform_span: HTMLSpanElement;
   private game_version_span: HTMLSpanElement;
   private export_button: HTMLButtonElement;
+  private _segment_duration: HTMLElement;
 
   constructor() {
     super(html);
@@ -56,6 +58,33 @@ export class PerformanceEditorSidebar extends PerformanceEditorElement {
     this.export_button = this.shadow.querySelector(
       "#perf-editor-sidebar-export",
     )!;
+    this._segment_duration = this.shadow.querySelector(
+      "#perf-editor-sidebar-segment-duration",
+    )!;
+
+    // Sidebar tabbing - Subject to change/cleaning up
+    const tabs_container = this.shadow.querySelector(
+      ".gisst-Performance-editor-tabs",
+    );
+    const tab_list = tabs_container!.querySelector('[role="tablist"]');
+    const tabs = Array.from(
+      tab_list!.querySelectorAll<HTMLButtonElement>('[role="tab"]'),
+    );
+    const tab_panels_container = tabs_container!.querySelector(
+      ".gisst-Performance-editor-tab-panels",
+    );
+    const tab_panels = Array.from(
+      tab_panels_container!.querySelectorAll<HTMLDivElement>(
+        '[role="tabpanel"]',
+      ),
+    );
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", (ev) => {
+        const btn = ev.target as HTMLButtonElement;
+        this.show_tab(btn, tabs, tab_panels);
+      });
+    });
 
     const export_icon = set_button_icon(export_raw, this.export_button);
     export_icon.classList.add("gisst-Performance-editor-export");
@@ -121,6 +150,10 @@ export class PerformanceEditorSidebar extends PerformanceEditorElement {
     this.game_version_span.textContent = version;
   }
 
+  set segment_duration(seconds: number) {
+    this._segment_duration.textContent = format_timestamp(seconds);
+  }
+
   update_original_replay(replay: Replay) {
     this.original_name = replay.replay_name;
     this.original_description = replay.replay_description;
@@ -130,5 +163,28 @@ export class PerformanceEditorSidebar extends PerformanceEditorElement {
     this.game_name = work.work_name;
     this.game_platform = work.work_platform;
     this.game_version = work.work_version;
+  }
+
+  show_tab(
+    target_tab: HTMLButtonElement,
+    tabs: HTMLButtonElement[],
+    tab_panels: HTMLDivElement[],
+  ) {
+    for (const tab of tabs) {
+      if (tab === target_tab) continue;
+      tab.setAttribute("aria-selected", "false");
+      tab.tabIndex = -1;
+    }
+    target_tab.setAttribute("aria-selected", "true");
+    target_tab.tabIndex = 0;
+
+    const target_tab_panel = this.shadow.getElementById(
+      target_tab.getAttribute("aria-controls")!,
+    );
+    for (const panel of tab_panels) {
+      if (panel === target_tab_panel) continue;
+      panel.hidden = true;
+    }
+    target_tab_panel!.hidden = false;
   }
 }

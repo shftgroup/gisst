@@ -61,12 +61,12 @@ export class PerformanceEditorLayout extends PerformanceEditorElement {
 
     // Control Bar
     this.addEventListener("performance-editor-controls-mark-in", () => {
-      this.timeline.set_segment_in(0, this.timeline.playhead_pos);
+      this.timeline.set_segment_in(this.timeline.playhead_pos);
       console.log("Mark In!!!");
     });
 
     this.addEventListener("performance-editor-controls-mark-out", () => {
-      this.timeline.set_segment_out(0, this.timeline.playhead_pos);
+      this.timeline.set_segment_out(this.timeline.playhead_pos);
       console.log("Mark Out!!!");
     });
 
@@ -102,8 +102,8 @@ export class PerformanceEditorLayout extends PerformanceEditorElement {
 
     this.addEventListener("performance-editor-player-time-update", (ev) => {
       // console.log(e.detail.currentTime());
-      this.controls.update_timestamp(ev.current_time);
       this.timeline.playhead_pos = ev.progress;
+      this.timeline.playback_timestamp = ev.current_time;
     });
 
     this.addEventListener("performance-editor-player-ended", () => {
@@ -118,8 +118,40 @@ export class PerformanceEditorLayout extends PerformanceEditorElement {
       void this.player.seek_to(e.playhead_pos);
     });
 
+    this.addEventListener("performance-editor-timeline-drag", () => {
+      // pause video if it was unpaused before a drag event
+      console.log("drag");
+      this.player.was_playing = this.player.playing;
+      if (this.player.was_playing) {
+        this.player.pause();
+      }
+    });
+    this.addEventListener("performance-editor-timeline-release", () => {
+      console.log("release");
+      if (this.player.was_playing) {
+        this.player.was_playing = false;
+        void this.player.play();
+      }
+    });
+
+    // Sidebar
+    this.addEventListener(
+      "performance-editor-timeline-segment-duration-update",
+      (ev) => {
+        console.log("hello hello");
+        this.sidebar.segment_duration = ev.segment_duration;
+      },
+    );
+
     this.addEventListener("performance-editor-sidebar-export", () => {
       console.log("Export!!!");
+    });
+  }
+
+  connectedCallback() {
+    // when ready, pass video duration to controls and timeline
+    this.addEventListener("performance-editor-player-loaded", (e) => {
+      this.timeline.duration = e.video_duration;
     });
   }
 
