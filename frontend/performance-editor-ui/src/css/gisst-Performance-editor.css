@@ -143,11 +143,6 @@ video {
 }
 
 performance-editor-player {
-  /* border: 1px solid
-    light-dark(
-      rgba(var(--gisst-light-theme-border)),
-      rgba(var(--gisst-dark-theme-border))
-    ); */
   background-color: black;
   margin-top: 0.5rem;
   aspect-ratio: 1 / 1;
@@ -164,31 +159,42 @@ performance-editor-player {
 }
 
 performance-editor-controls {
+  box-sizing: border-box;
   display: flex;
-  flex-wrap: nowrap;
-  min-height: 64px;
-  min-width: 420px;
-  align-self: stretch;
+  max-height: 64px;
+  min-width: 100%;
   align-items: center;
-  justify-content: center;
-  padding: 0px 16px;
-  margin-right: 0.5rem;
+  padding: 10px;
 }
 
 .gisst-Performance-editor-control-buttons {
+  flex: 1;
   display: flex;
-  flex-direction: row;
-  /* flex: 1.5; */
   justify-content: center;
-  align-items: center;
   gap: 8px;
 }
 
 .gisst-Performance-editor-control-buttons > button {
-  height: 38px;
   min-width: 48px;
   margin: 0;
   padding: 8px;
+}
+
+/* left and right divs of control bar */
+.gisst-Performance-editor-control-spacerleft,
+.gisst-Performance-editor-control-spacerright {
+  display: flex;
+  flex: 1;
+}
+
+.gisst-Performance-editor-control-spacerright {
+  flex-direction: column;
+  align-self: flex-end;
+  align-items: flex-end;
+}
+.gisst-Performance-editor-control-volume {
+  display: flex;
+  gap: 8px;
 }
 
 #perf-editor-control-play-pause {
@@ -296,6 +302,41 @@ performance-editor-sidebar {
   color: white;
 }
 
+.gisst-Performance-editor-sidebar-progress-list {
+  margin-top: 0;
+  padding: 1rem;
+  list-style-type: none;
+}
+
+.gisst-Performance-editor-sidebar-progress-item {
+  border: 1px solid
+    light-dark(
+      rgba(var(--gisst-light-theme-border)),
+      rgba(var(--gisst-dark-theme-border))
+    );
+  border-radius: 0.5rem;
+  margin: 0.3rem 0;
+  padding: 1rem;
+  background-color: light-dark(
+    var(--gisst-light-theme-bg),
+    var(--gisst-dark-theme-bg)
+  );
+  box-shadow: 0.2rem 0.2rem 0.4rem
+    light-dark(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.3));
+}
+
+.gisst-Performance-editor-sidebar-progress-item > * {
+  display: block;
+}
+
+.gisst-Performance-editor-sidebar-progress-bar {
+  appearance: none;
+  border-radius: 8px;
+  width: 100%;
+  height: 1rem;
+  margin: 0.5rem 0;
+}
+
 /* Timeline Bar + Controls */
 performance-editor-timeline {
   grid-area: timeline;
@@ -311,6 +352,7 @@ performance-editor-timeline {
   );
 }
 
+/* timestamp bar + timeline bar */
 .gisst-Performance-editor-timeline-container {
   min-height: 100px;
   min-width: 100%;
@@ -324,6 +366,7 @@ performance-editor-timeline {
   box-sizing: border-box;
 }
 
+/* row = main area + invisible column */
 .gisst-Performance-editor-timestamp-bar {
   display: grid;
   grid-template-areas: "timestamps  spacer";
@@ -331,14 +374,44 @@ performance-editor-timeline {
   padding: 0.2rem;
 }
 
+/* main timestamp bar */
 .gisst-Performance-editor-timestamps-container {
   grid-area: timestamps;
+  display: flex;
+  min-width: 100%;
+  align-items: center;
+  gap: 4rem;
+}
+
+.gisst-Performance-editor-timestamps-center,
+.gisst-Performance-editor-timestamps-center > * {
   display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: center;
+}
+
+.gisst-Performance-editor-timestamps-center {
   flex: 1;
-  gap: 4rem;
+}
+
+.gisst-Performance-editor-timestamps-left,
+.gisst-Performance-editor-timestamps-right {
+  display: flex;
+  flex: 1;
+  align-items: center;
+}
+
+.gisst-Performance-editor-timestamps-right {
+  justify-content: flex-end;
+}
+
+.timestamp {
+  background-color: light-dark(
+    rgb(var(--gisst-light-theme-border)),
+    var(--gisst-dark-theme-bg)
+  );
+  padding: 0.5rem 1rem;
 }
 
 .gisst-Performance-editor-timestamp-spacer {
@@ -346,20 +419,6 @@ performance-editor-timeline {
   min-width: 350px;
 }
 
-.gisst-Performance-editor-timestamps-container > * {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-}
-
-.timestamp {
-  /* background-color: black; */
-  background-color: light-dark(
-    rgb(var(--gisst-light-theme-border)),
-    var(--gisst-dark-theme-bg)
-  );
-  padding: 0.5rem 1rem;
-}
 .gisst-Performance-editor-timeline-segment {
   border: 2px solid rgba(230, 170, 80, 0.575);
   border-radius: 12px;

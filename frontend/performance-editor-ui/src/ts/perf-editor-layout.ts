@@ -42,6 +42,16 @@ interface FullInstance {
   work: Work;
 }
 
+interface PerfTrimReq {
+  name: string;
+  description: string;
+  segment_in: number;
+  segment_out: number;
+}
+
+type PerfTrimReqValidation =
+  "ok" | "invalid_name" | "invalid_description" | "invalid_segment";
+
 export class PerformanceEditorLayout extends PerformanceEditorElement {
   static observedAttributes = ["replay-id"];
   private _replay?: Replay;
@@ -62,30 +72,24 @@ export class PerformanceEditorLayout extends PerformanceEditorElement {
     // Control Bar
     this.addEventListener("performance-editor-controls-mark-in", () => {
       this.timeline.set_segment_in(this.timeline.playhead_pos);
-      console.log("Mark In!!!");
     });
 
     this.addEventListener("performance-editor-controls-mark-out", () => {
       this.timeline.set_segment_out(this.timeline.playhead_pos);
-      console.log("Mark Out!!!");
     });
 
     this.addEventListener("performance-editor-controls-seek-back", () => {
       this.player.seek_back();
-      console.log("Seek Back!!!");
     });
 
     this.addEventListener("performance-editor-controls-seek-forward", () => {
       void this.player.seek_forward();
-      console.log("Seek Forward!!!");
     });
 
     this.addEventListener("performance-editor-controls-seek-start", () => {
-      console.log("seek start");
       void this.player.seek_to(0);
     });
 
-    // help me
     this.addEventListener("performance-editor-controls-seek-end", () => {
       void this.player.seek_to(1);
     });
@@ -100,34 +104,37 @@ export class PerformanceEditorLayout extends PerformanceEditorElement {
       }
     });
 
+    this.addEventListener("performance-editor-controls-mute", () => {
+      this.player.toggle_mute();
+      console.log("muted: ", this.player.muted);
+    });
+
+    this.addEventListener("performance-editor-controls-volume", (e) => {
+      this.player.volume = e.volume;
+    });
+
     this.addEventListener("performance-editor-player-time-update", (ev) => {
-      // console.log(e.detail.currentTime());
       this.timeline.playhead_pos = ev.progress;
       this.timeline.playback_timestamp = ev.current_time;
     });
 
     this.addEventListener("performance-editor-player-ended", () => {
-      console.log("ended");
-      console.log(this.player.playing);
       this.controls.update_play_btn(this.player.playing);
     });
 
     // Timeline
     this.addEventListener("performance-editor-timeline-seek", (e) => {
-      // console.log("clicked at: ", e.playhead_pos);
       void this.player.seek_to(e.playhead_pos);
     });
 
     this.addEventListener("performance-editor-timeline-drag", () => {
       // pause video if it was unpaused before a drag event
-      console.log("drag");
       this.player.was_playing = this.player.playing;
       if (this.player.was_playing) {
         this.player.pause();
       }
     });
     this.addEventListener("performance-editor-timeline-release", () => {
-      console.log("release");
       if (this.player.was_playing) {
         this.player.was_playing = false;
         void this.player.play();
@@ -138,20 +145,19 @@ export class PerformanceEditorLayout extends PerformanceEditorElement {
     this.addEventListener(
       "performance-editor-timeline-segment-duration-update",
       (ev) => {
-        console.log("hello hello");
         this.sidebar.segment_duration = ev.segment_duration;
       },
     );
 
     this.addEventListener("performance-editor-sidebar-export", () => {
-      console.log("Export!!!");
+      this.#export();
     });
   }
 
   connectedCallback() {
-    // when ready, pass video duration to controls and timeline
+    // when ready, display video duration on the timeline
     this.addEventListener("performance-editor-player-loaded", (e) => {
-      this.timeline.duration = e.video_duration;
+      this.timeline.video_duration = e.video_duration;
     });
   }
 
@@ -182,5 +188,64 @@ export class PerformanceEditorLayout extends PerformanceEditorElement {
   set work(work: Work) {
     this._work = work;
     this.sidebar.update_game_data(this._work);
+  }
+
+  get #trim_request() {
+    const segments = this.timeline.segments;
+    if (segments.length < 0) {
+      return null;
+    }
+    // TODO: Make it work for more than one segment?
+    const segment_in = segments[0].segment_in;
+    const segment_out = segments[0].segment_out;
+
+    const request: PerfTrimReq = {
+      name: this.sidebar.name.trim(),
+      description: this.sidebar.description.trim(),
+      segment_in,
+      segment_out,
+    };
+
+    return request;
+  }
+
+  #validate_trim_request(request: PerfTrimReq): PerfTrimReqValidation {
+    if (request.name.length <= 0) return "invalid_name";
+    if (request.description.length <= 0) return "invalid_description";
+    if (
+      request.segment_in < 0 ||
+      request.segment_in >= 1 ||
+      request.segment_out <= 0 ||
+      request.segment_out > 1 ||
+      request.segment_in >= request.segment_out
+    )
+      return "invalid_segment";
+
+    return "ok";
+  }
+
+  #export() {
+    if (!this._replay) {
+      alert("Replay data not loaded from API.");
+      return;
+    }
+    if (this.#trim_request === null) {
+      alert("Please create a segment before exporting.");
+      return;
+    }
+
+    const validation = this.#validate_trim_request(this.#trim_request);
+    if (validation !== "ok") {
+      alert(`Trim request invalid: ${validation}`);
+      return;
+    }
+
+    const export_card = this.sidebar.create_progress_card();
+    export_card.title = this.#trim_request.name;
+
+    alert(
+      `POST /replay/${this._replay.replay_id}/trim\n\n${JSON.stringify(this.#trim_request, null, 2)}`,
+    );
+    // TODO: Make API request to backend
   }
 }
